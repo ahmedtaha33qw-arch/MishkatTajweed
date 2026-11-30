@@ -1,0 +1,1 @@
+يتم تنزيل خط المصحف العثماني (uthmanic.ttf) وبناء قاعدة البيانات (quran_tajweed.db) تلقائياً عبر GitHub Actions عند بناء الـ APK.

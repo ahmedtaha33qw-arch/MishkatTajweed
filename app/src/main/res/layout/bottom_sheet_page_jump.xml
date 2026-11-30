@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@color/card_surface"
+    android:padding="20dp">
+
+    <View
+        android:layout_width="42dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="12dp"
+        android:background="@color/divider" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="الانتقال إلى صفحة في المصحف"
+        android:textColor="@color/primary"
+        android:textSize="17sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="أدخل رقم الصفحة من 1 إلى 604 أو اختر موضعاً سريعاً:"
+        android:textColor="@color/text_secondary"
+        android:textSize="12.5sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <EditText
+            android:id="@+id/etJumpPageInput"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_example_box"
+            android:gravity="center"
+            android:hint="رقم الصفحة (1 - 604)"
+            android:imeOptions="actionGo"
+            android:inputType="number"
+            android:maxLength="3"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnJumpPageConfirm"
+            android:layout_width="wrap_content"
+            android:layout_height="46dp"
+            android:layout_marginStart="8dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="20dp"
+            android:text="انتقال"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/primary"
+            app:cornerRadius="10dp" />
+    </LinearLayout>
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:scrollbars="none">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupQuickJump"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:singleLine="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipJumpFatiha"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ص 1 الفاتحة" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipJumpKahf"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ص 293 الكهف" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipJumpMuhammad"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ص 507 محمد" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipJumpHadid"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ص 537 الحديد" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipJumpSaff"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ص 551 الصف" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipJumpAmma"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ص 582 جزء عم" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+
+</LinearLayout>

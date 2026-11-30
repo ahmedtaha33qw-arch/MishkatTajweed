@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#1E8E72</color>
+    <color name="primary_dark">#0B3B2F</color>
+    <color name="primary_light">#17332B</color>
+    <color name="text_accent_primary">#6EE7B7</color>
+    <color name="accent_gold">#E2B14B</color>
+    <color name="accent_gold_light">#2B2314</color>
+    <color name="bg_screen">#0E1513</color>
+    <color name="mushaf_paper">#121816</color>
+    <color name="card_surface">#17221E</color>
+    <color name="surface_subtle">#1E2D28</color>
+    <color name="text_primary">#E6F1ED</color>
+    <color name="text_secondary">#9DB4AC</color>
+    <color name="divider">#283A34</color>
+    <color name="success">#4ADE80</color>
+    <color name="success_bg">#132D1F</color>
+    <color name="error">#F87171</color>
+    <color name="error_bg">#34181A</color>
+    <color name="warning_bg">#2E2412</color>
+    <color name="warning_text">#FCD34D</color>
+</resources>

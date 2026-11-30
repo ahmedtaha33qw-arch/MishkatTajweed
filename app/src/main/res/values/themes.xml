@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MishkatTajweed" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorPrimaryVariant">@color/primary_dark</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">@color/accent_gold</item>
+        <item name="android:statusBarColor">@color/primary_dark</item>
+        <item name="android:windowBackground">@color/bg_screen</item>
+    </style>
+
+    <style name="Theme.MishkatTajweed.Splash" parent="Theme.MishkatTajweed">
+        <item name="android:statusBarColor">#072E25</item>
+        <item name="android:navigationBarColor">#072E25</item>
+        <item name="android:windowBackground">@drawable/bg_splash_gradient</item>
+    </style>
+</resources>

@@ -1,0 +1,13 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/app/build
+/captures
+.externalNativeBuild
+.cxx
+app/src/main/assets/quran_tajweed.db
+app/src/main/assets/fonts/uthmanic.ttf
+app/src/main/assets/fonts/ui_arabic.ttf

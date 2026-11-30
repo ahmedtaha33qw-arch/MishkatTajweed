@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">مِشكاة التجويد</string>
+    <string name="nav_home">الدروس</string>
+    <string name="nav_mushaf">المصحف</string>
+    <string name="nav_extractor">الاستخراج</string>
+    <string name="nav_tracker">المتابعة</string>
+    <string name="mushaf_signs_title">دليل علامات المصحف</string>
+    <string name="surah_meanings_title">معاني كلمات سور الحفظ</string>
+    <string name="quran_search_title">البحث في القرآن الكريم</string>
+    <string name="infinite_quiz_title">بنك الاختبارات اللانهائي</string>
+    <string name="advanced_extractor_title">الاستخراج الجدولي المتقدم</string>
+    <string name="settings_title">الإعدادات والمنهجية العلمية</string>
+    <string name="developer_name">طه الحبيشي</string>
+    <string name="developer_phone">777887799</string>
+    <string name="start_quiz">اختبر فهمك في هذه الوحدة</string>
+    <string name="next_question">السؤال التالي</string>
+    <string name="finish_quiz">إنهاء الاختبار</string>
+    <string name="retry_quiz">إعادة الاختبار</string>
+</resources>

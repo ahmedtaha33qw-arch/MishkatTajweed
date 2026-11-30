@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@color/card_surface"
+    android:padding="20dp">
+
+    <View
+        android:layout_width="42dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="12dp"
+        android:background="@color/divider" />
+
+    <TextView
+        android:id="@+id/tvAddBookmarkTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="حفظ علامة مرجعية"
+        android:textColor="@color/primary"
+        android:textSize="17sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvAddBookmarkLocation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="@color/text_secondary"
+        android:textSize="12.5sp" />
+
+    <EditText
+        android:id="@+id/etBookmarkLabel"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_example_box"
+        android:hint="اكتب اسماً للعلامة أو اختر تصنيفاً بالأسفل..."
+        android:inputType="text"
+        android:paddingHorizontal="12dp"
+        android:textColor="@color/text_primary"
+        android:textSize="14sp" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:scrollbars="none">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupBookmarkPresets"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:singleLine="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipBmWird"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ورد التلاوة اليومي" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipBmHifz"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="موضع الحفظ" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipBmTajweed"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="مراجعة التجويد" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipBmGeneral"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="علامة عامة" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSaveBookmarkConfirm"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="14dp"
+        android:text="حفظ العلامة المرجعية"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        app:backgroundTint="@color/primary"
+        app:cornerRadius="12dp" />
+
+</LinearLayout>
