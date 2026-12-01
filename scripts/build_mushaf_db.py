@@ -91,7 +91,7 @@ RULES_CATALOG = [
     ("raa_tarqeeq", "ترقيق الراء", "التفخيم والترقيق", "#0891B2",
      "تُرقّق الراء إذا كانت مكسورة، أو ساكنة بعد كسر أصلي، أو ساكنة للوقف بعد ياء مدية أو ياء لين أو ساكن قبله كسر.", 0, 28),
     ("raa_wajhan", "الراء (ذات الوجهين)", "التفخيم والترقيق", "#7E22CE",
-     "موضع يجوز فيه تفخيم الراء وترقيقها عند حفص: (فِرْقٍ) وصلاً ووقفاً، و(مِصْرَ، الْقِطْرِ) وقفاً.", 0, 29),
+     "موضع يجوز فيه تفخيم الراء وترقيقها عند حفص: (فِرْقٍ) وصلاً ووقفاً، و(مِصْرَ، الْقِطْرِ، يَسْرِ، وَنُذُرِ، فَأَسْرِ) وقفاً.", 0, 29),
     ("lam_shamsiyah", "لام شمسية (مدغمة)", "اللامات والوصل", "#94A3B8",
      "لام شمسية تُكتب ولا تُنطق وتُدغم في الحرف الشمسي المشدد بعدها.", 1, 30),
     ("hamzat_wasl", "همزة وصل", "اللامات والوصل", "#9CA3AF",
@@ -143,7 +143,7 @@ QURANCOM_CLASS_MAP = {
 }
 
 ARABIC_DIACRITICS_RE = re.compile(
-    r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]"
+    r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u200B-\u200F\uFEFF]"
 )
 
 SUKUN_CHARS = "\u06E1\u0652"
@@ -191,7 +191,10 @@ NOON_TANWEEN_RULES = {
     "ikhfa_haqiqi", "iqlab", "idgham_ghunnah", "idgham_no_ghunnah", "izhar_halqi", "izhar_mutlaq"
 }
 
-RAA_CASE4_WORDS = {"قرطاس", "فرقه", "ارصادا", "مرصادا", "لبالمرصاد"}
+RAA_CASE4_WORDS = {"قرطاس", "قرطس", "فرقه", "ارصادا", "ارصدا", "مرصادا", "مرصدا", "لبالمرصاد", "لبالمرصد"}
+ISTILA_LETTERS = set("خصضغطقظ")
+RAA_ASRI_LOCATIONS = {(11, 81), (15, 65), (20, 77), (26, 52), (44, 23)}
+RAA_NUDHUR_SURAH = 54
 
 FONT_URLS = [
     "https://raw.githubusercontent.com/google/fonts/main/ofl/amiriquran/AmiriQuran-Regular.ttf",
@@ -201,7 +204,7 @@ FONT_URLS = [
 
 
 def http_get_bytes(url, retries=3, timeout=45):
-    headers = {"User-Agent": "MishkatTajweedBuilder/1.0 (Android App Build)"}
+    headers = {"User-Agent": "MishkatTajweedBuilder/1.0.1 (Android App Build)"}
     last_err = None
     for attempt in range(1, retries + 1):
         try:
@@ -670,8 +673,9 @@ def detect_lafz_jalalah_rules(uthmani_text, letters=None):
         by_word.setdefault(item["word_idx"], []).append((pos_global, item))
 
     JALALAH_WITH_ALIF = {
-        "الله", "والله", "فالله", "بالله", "تالله", "ابالله", "االله",
-        "اللهم", "واللهم", "فاللهم", "باللهم"
+        "الله", "والله", "فالله", "بالله", "تالله", "ابالله", "االله", "ءالله",
+        "وتالله", "وبالله", "فبالله", "افبالله",
+        "اللهم", "واللهم", "فاللهم", "باللهم", "وباللهم", "فباللهم",
     }
     JALALAH_LILLAH = {"لله", "ولله", "فلله"}
 
@@ -696,7 +700,11 @@ def detect_lafz_jalalah_rules(uthmani_text, letters=None):
         laam_item = letters[target_global]
         span_start = laam_item["idx"]
         diac_clean_end = laam_item["end"]
-        while diac_clean_end > span_start + 1 and uthmani_text[diac_clean_end - 1] == SUPERSCRIPT_ALIF:
+        while diac_clean_end > span_start + 1 and (
+            uthmani_text[diac_clean_end - 1] == SUPERSCRIPT_ALIF
+            or uthmani_text[diac_clean_end - 1] in WAQF_STOP_MARKS
+            or uthmani_text[diac_clean_end - 1] == "\u200c"
+        ):
             diac_clean_end -= 1
         span_end = diac_clean_end
 
@@ -720,6 +728,7 @@ def detect_lafz_jalalah_rules(uthmani_text, letters=None):
         if alif_global == -1:
             alif_global = target_global
 
+        # Prefixed form in the same word (e.g. وَٱللَّهُ، بِٱللَّهِ، وَتَٱللَّهِ، وَبِٱللَّهِ، فَبِٱللَّهِ، ءَآللَّهُ)
         if alif_global > w_list[0][0]:
             prev_item = letters[alif_global - 1]
             v = get_primary_vowel(prev_item["diac"])
@@ -746,6 +755,7 @@ def detect_lafz_jalalah_rules(uthmani_text, letters=None):
                 })
             continue
 
+        # Start of ayah (e.g. ٱللَّهُ لَآ إِلَٰهَ)
         if alif_global == 0:
             found.append({
                 "start": span_start, "end": span_end,
@@ -763,6 +773,9 @@ def detect_lafz_jalalah_rules(uthmani_text, letters=None):
         sub_type = "jalalah_fatha"
         sub_label = "بعد فتح"
         note = "تفخيم لام لفظ الجلالة: سُبقت بفتح أو ضم."
+
+        between_prev = uthmani_text[letters[prev_idx]["idx"]:letters[alif_global]["idx"]]
+        has_waqf_before_jalalah = any(ch in WAQF_STOP_MARKS for ch in between_prev)
 
         prev_word_id = letters[prev_idx]["word_idx"]
         has_tanween_end = False
@@ -822,6 +835,9 @@ def detect_lafz_jalalah_rules(uthmani_text, letters=None):
                 sub_label = "بعد فتح"
                 note = f"تفخيم لام لفظ الجلالة: سُبقت بفتح في الكلمة السابقة ({found_char})."
 
+        if has_waqf_before_jalalah and rule_code == "lafz_jalalah_tarqeeq":
+            note = note.rstrip(".") + " (وتُفخّم عند الوقف على العلامة والابتداء بلفظ الجلالة)."
+
         ctx = extract_word_context(uthmani_text, span_start, span_end, expand_prev_word=True)
         found.append({
             "start": span_start, "end": span_end,
@@ -841,13 +857,25 @@ def detect_raa_rules(uthmani_text, surah_id, ayah_number, letters=None):
         letters = get_base_letters(uthmani_text)
     found = []
     n_let = len(letters)
+    if n_let == 0:
+        return found
 
-    def vowel_label_ar(v):
-        if v == "fatha": return "مفتوحة"
-        if v == "damma": return "مضمومة"
-        if v == "kasra": return "مكسورة"
-        if v == "tanween": return "منوّنة"
-        return "ساكنة"
+    muqattaat_word_idx = letters[0]["word_idx"] if (surah_id, ayah_number) in MUQATTAAT_AYAHS else -1
+
+    def build_wasl_hint(v, diac):
+        if v == "kasra":
+            return " (وتُرقق وصلاً لأنها مكسورة)."
+        if v == "tanween" and "\u064D" in diac:
+            return " (وتُرقق وصلاً لأنها منوّنة بالكسر)."
+        if v == "fatha":
+            return " (وتُفخم وصلاً لأنها مفتوحة)."
+        if v == "damma":
+            return " (وتُفخم وصلاً لأنها مضمومة)."
+        if v == "tanween" and "\u064C" in diac:
+            return " (وتُفخم وصلاً لأنها منوّنة بالضم)."
+        if v == "tanween":
+            return " (وتُفخم وصلاً)."
+        return "."
 
     for idx_in_list, item in enumerate(letters):
         if item["ch"] != "ر":
@@ -855,12 +883,38 @@ def detect_raa_rules(uthmani_text, surah_id, ayah_number, letters=None):
 
         span_start = item["idx"]
         span_end = item["end"]
+        while span_end > span_start + 1 and (
+            uthmani_text[span_end - 1] in WAQF_STOP_MARKS
+            or uthmani_text[span_end - 1] == "\u200c"
+        ):
+            span_end -= 1
+
         w_plain = item["word_plain"]
         w_text = item["word_text"]
         diac = item["diac"]
         v = get_primary_vowel(diac)
-        is_last_letter_of_ayah = (idx_in_list == n_let - 1)
+        is_ayah_end = (idx_in_list == n_let - 1)
+        is_word_end = (item["pos_in_word"] == item["word_len"] - 1)
+        has_waqf_stop = (not is_ayah_end) and _has_waqf_stop_after_letter(uthmani_text, letters, idx_in_list)
+        is_waqf_pos = is_ayah_end or has_waqf_stop
+        waqf_place = "" if is_ayah_end else " عند علامة الوقف"
+        has_orig_sukun = any(sc in diac for sc in SUKUN_CHARS) and (SHADDA not in diac)
+        is_tanween_fath = ("\u064B" in diac) or (FATHA in diac and any(im in diac for im in IQLAB_MEEM_CHARS))
 
+        # 0. Huruf Muqatta'at (الٓر، الٓمٓر) -> pronounced "رَا" (open -> Tafkheem)
+        if item["word_idx"] == muqattaat_word_idx:
+            found.append({
+                "start": span_start, "end": span_end,
+                "rule_code": "raa_tafkheem",
+                "sub_type": "raa_taf_1",
+                "sub_label": "تفخيم — الحالة 1 (مفتوحة/مضمومة)",
+                "matched_text": w_text,
+                "target_letters": uthmani_text[span_start:span_end],
+                "note": "تفخيم الراء (الحالة 1): راء مفتوحة في فواتح السور (تُنطق: رَا)."
+            })
+            continue
+
+        # 1. Hafs Imalah (مَجْر۪ىٰهَا — Hud 11:41)
         if (surah_id == 11 and ayah_number == 41 and "مجريها" in w_plain) or (IMALAH_DIAMOND in diac):
             found.append({
                 "start": span_start, "end": span_end,
@@ -873,8 +927,10 @@ def detect_raa_rules(uthmani_text, surah_id, ayah_number, letters=None):
             })
             continue
 
+        # 2. Wajhan Wasl & Waqf: فِرْقٍ (Ash-Shu'ara 26:63)
         if (surah_id == 26 and ayah_number == 63 and w_plain == "فرق") or (
-            w_plain == "فرق" and v == "sukun" and idx_in_list > 0 and get_primary_vowel(letters[idx_in_list - 1]["diac"]) == "kasra"
+            w_plain == "فرق" and v == "sukun" and idx_in_list > 0
+            and get_primary_vowel(letters[idx_in_list - 1]["diac"]) == "kasra"
         ):
             found.append({
                 "start": span_start, "end": span_end,
@@ -883,129 +939,181 @@ def detect_raa_rules(uthmani_text, surah_id, ayah_number, letters=None):
                 "sub_label": "ذات الوجهين وصلاً ووقفاً",
                 "matched_text": w_text,
                 "target_letters": uthmani_text[span_start:span_end],
-                "note": "يجوز فيها الوجهان (التفخيم والترقيق): راء ساكنة وقبلها مكسور وبعدها حرف استعلاء مكسور في ﴿فِرْقٍ﴾."
+                "note": "يجوز فيها الوجهان (التفخيم والترقيق وصلاً ووقفاً): راء ساكنة وقبلها مكسور وبعدها حرف استعلاء مكسور في ﴿فِرْقٍ﴾."
             })
             continue
 
-        if (w_plain == "مصر" and v != "tanween" and (idx_in_list == n_let - 1 or letters[idx_in_list]["pos_in_word"] == letters[idx_in_list]["word_len"] - 1)):
+        # 3a. Wajhan on Waqf: مِصْرَ (non-tanween)
+        if w_plain == "مصر" and not is_tanween_fath and v != "tanween" and is_word_end:
             found.append({
                 "start": span_start, "end": span_end,
                 "rule_code": "raa_wajhan",
                 "sub_type": "raa_wajhan_waqf",
-                "sub_label": "ذات الوجهين وقفاً",
+                "sub_label": "ذات الوجهين وقفاً (التفخيم أولى)",
                 "matched_text": w_text,
                 "target_letters": uthmani_text[span_start:span_end],
                 "note": "يجوز فيها الوجهان وقفاً (والتفخيم أولى): سكنت الراء وقفاً وقبلها حرف استعلاء ساكن (الصاد) وقبله كسر، وتُفخم وصلاً لأنها مفتوحة."
             })
             continue
 
-        if w_plain in ("القطر", "قطر") and surah_id == 34 and ayah_number == 12:
+        # 3b. Wajhan on Waqf: ٱلْقِطْرِ (Saba 34:12)
+        if w_plain in ("القطر", "قطر") and surah_id == 34 and ayah_number == 12 and is_word_end:
             found.append({
                 "start": span_start, "end": span_end,
                 "rule_code": "raa_wajhan",
                 "sub_type": "raa_wajhan_waqf",
-                "sub_label": "ذات الوجهين وقفاً",
+                "sub_label": "ذات الوجهين وقفاً (الترقيق أولى)",
                 "matched_text": w_text,
                 "target_letters": uthmani_text[span_start:span_end],
                 "note": "يجوز فيها الوجهان وقفاً (والترقيق أولى): سكنت الراء وقفاً وقبلها حرف استعلاء ساكن (الطاء) وقبله كسر، وتُرقق وصلاً لأنها مكسورة."
             })
             continue
 
-        if is_last_letter_of_ayah and idx_in_list > 0:
+        # 3c. Wajhan on Waqf (deleted Yaa at Hafs): يَسْرِ (89:4), وَنُذُرِ (54:16,18,21,30,37,39), فَأَسْرِ / أَسْرِ
+        if is_word_end and (
+            (surah_id == 89 and ayah_number == 4 and w_plain == "يسر")
+            or (surah_id == RAA_NUDHUR_SURAH and w_plain == "ونذر")
+            or ((surah_id, ayah_number) in RAA_ASRI_LOCATIONS and w_plain in ("اسر", "فاسر"))
+        ):
+            found.append({
+                "start": span_start, "end": span_end,
+                "rule_code": "raa_wajhan",
+                "sub_type": "raa_wajhan_waqf",
+                "sub_label": "ذات الوجهين وقفاً (الترقيق أولى)",
+                "matched_text": w_text,
+                "target_letters": uthmani_text[span_start:span_end],
+                "note": "يجوز فيها الوجهان وقفاً (والترقيق أولى مراعاةً للياء المحذوفة تخفيفاً عند حفص)، وتُرقق وصلاً لأنها مكسورة."
+            })
+            continue
+
+        # 4. Accidental Sukun on Waqf (Ayah-End OR Valid Uthmanic Waqf Stop Mark ۖ ۗ ۘ ۚ ۛ — excluding ۙ and original-sukun/tanween-fath)
+        if is_waqf_pos and (not has_orig_sukun) and (not is_tanween_fath) and idx_in_list > 0:
             prev1 = letters[idx_in_list - 1]
-            p1_v = get_primary_vowel(prev1["diac"])
-            wasl_hint = ""
-            if v == "kasra" or (v == "tanween" and "\u064D" in diac):
-                wasl_hint = " (وتُرقق وصلاً لأنها مكسورة)."
-            elif v in ("fatha", "damma", "tanween"):
-                wasl_hint = f" (وتُفخم وصلاً لأنها {vowel_label_ar(v)})."
-
-            if prev1["word_idx"] == item["word_idx"] and prev1["ch"] == "ي" and p1_v in ("sukun", "none"):
-                prev2 = letters[idx_in_list - 2] if idx_in_list >= 2 and letters[idx_in_list - 2]["word_idx"] == item["word_idx"] else None
+            if prev1["word_idx"] == item["word_idx"]:
+                p1_v = get_primary_vowel(prev1["diac"])
+                wasl_hint = build_wasl_hint(v, diac)
+                prev2 = letters[idx_in_list - 2] if (
+                    idx_in_list >= 2 and letters[idx_in_list - 2]["word_idx"] == item["word_idx"]
+                ) else None
                 p2_v = get_primary_vowel(prev2["diac"]) if prev2 else "none"
-                if p2_v == "fatha":
-                    found.append({
-                        "start": span_start, "end": span_end,
-                        "rule_code": "raa_tarqeeq",
-                        "sub_type": "raa_tar_4",
-                        "sub_label": "ترقيق — الحالة 4 (بعد ياء لين)",
-                        "matched_text": w_text,
-                        "target_letters": uthmani_text[span_start:span_end],
-                        "note": "ترقيق الراء وقفاً (الحالة 4): راء ساكنة للوقف وقبلها ياء لين (ياء ساكنة قبلها فتح)" + wasl_hint
-                    })
-                else:
-                    found.append({
-                        "start": span_start, "end": span_end,
-                        "rule_code": "raa_tarqeeq",
-                        "sub_type": "raa_tar_3",
-                        "sub_label": "ترقيق — الحالة 3 (وقفاً بعد ياء مدية)",
-                        "matched_text": w_text,
-                        "target_letters": uthmani_text[span_start:span_end],
-                        "note": "ترقيق الراء وقفاً (الحالة 3): راء ساكنة للوقف وقبلها ياء مدية" + wasl_hint
-                    })
-                continue
 
-            if prev1["word_idx"] == item["word_idx"] and prev1["ch"] in ("ا", "و") and p1_v in ("sukun", "none"):
-                found.append({
-                    "start": span_start, "end": span_end,
-                    "rule_code": "raa_tafkheem",
-                    "sub_type": "raa_taf_3",
-                    "sub_label": "تفخيم — الحالة 3 (وقفاً بعد مد)",
-                    "matched_text": w_text,
-                    "target_letters": uthmani_text[span_start:span_end],
-                    "note": "تفخيم الراء وقفاً (الحالة 3): راء ساكنة للوقف وقبلها حرف مد (ألف أو واو) بعد فتح أو ضم" + wasl_hint
-                })
-                continue
-
-            if prev1["word_idx"] == item["word_idx"] and p1_v in ("sukun", "none"):
-                prev2 = letters[idx_in_list - 2] if idx_in_list >= 2 and letters[idx_in_list - 2]["word_idx"] == item["word_idx"] else None
-                p2_v = get_primary_vowel(prev2["diac"]) if prev2 else "none"
-                if p2_v == "kasra":
-                    found.append({
-                        "start": span_start, "end": span_end,
-                        "rule_code": "raa_tarqeeq",
-                        "sub_type": "raa_tar_3",
-                        "sub_label": "ترقيق — الحالة 3 (وقفاً بعد ساكن)",
-                        "matched_text": w_text,
-                        "target_letters": uthmani_text[span_start:span_end],
-                        "note": "ترقيق الراء وقفاً (الحالة 3): راء ساكنة للوقف وقبلها حرف ساكن وقبلهما مكسور" + wasl_hint
-                    })
-                else:
+                # 4a. Preceded by Dagger Alif (SUPERSCRIPT_ALIF ٰ) on prev1 -> e.g., ٱلنَّـٰرِ، ٱلْأَبْرَٰرِ، ٱلْأَنْهَـٰرُ، ٱلْكُفَّـٰرِ
+                if SUPERSCRIPT_ALIF in prev1["diac"]:
                     found.append({
                         "start": span_start, "end": span_end,
                         "rule_code": "raa_tafkheem",
                         "sub_type": "raa_taf_3",
-                        "sub_label": "تفخيم — الحالة 3 (وقفاً بعد ساكن)",
+                        "sub_label": "تفخيم — الحالة 3 (وقفاً بعد مد)",
                         "matched_text": w_text,
                         "target_letters": uthmani_text[span_start:span_end],
-                        "note": "تفخيم الراء وقفاً (الحالة 3): راء ساكنة للوقف وقبلها حرف ساكن وقبلهما مفتوح أو مضموم" + wasl_hint
+                        "note": f"تفخيم الراء وقفاً{waqf_place} (الحالة 3): راء ساكنة للوقف وقبلها ألف مدية (ألف خنجرية){wasl_hint}"
                     })
-                continue
+                    continue
 
-            if prev1["word_idx"] == item["word_idx"]:
+                # 4b. Preceded by Yaa (ي / ى / ٮ) Sakinah or Maddiyah -> Yaa Leen (Case 4) vs Yaa Madd (Case 3)
+                if prev1["ch"] in ("ي", "ى", "ٮ") and p1_v in ("sukun", "none") and (SHADDA not in prev1["diac"]):
+                    if p2_v == "fatha":
+                        found.append({
+                            "start": span_start, "end": span_end,
+                            "rule_code": "raa_tarqeeq",
+                            "sub_type": "raa_tar_4",
+                            "sub_label": "ترقيق — الحالة 4 (بعد ياء لين)",
+                            "matched_text": w_text,
+                            "target_letters": uthmani_text[span_start:span_end],
+                            "note": f"ترقيق الراء وقفاً{waqf_place} (الحالة 4): راء ساكنة للوقف وقبلها ياء لين (ياء ساكنة قبلها فتح){wasl_hint}"
+                        })
+                    else:
+                        found.append({
+                            "start": span_start, "end": span_end,
+                            "rule_code": "raa_tarqeeq",
+                            "sub_type": "raa_tar_3",
+                            "sub_label": "ترقيق — الحالة 3 (وقفاً بعد ياء مدية)",
+                            "matched_text": w_text,
+                            "target_letters": uthmani_text[span_start:span_end],
+                            "note": f"ترقيق الراء وقفاً{waqf_place} (الحالة 3): راء ساكنة للوقف وقبلها ياء مدية{wasl_hint}"
+                        })
+                    continue
+
+                # 4c. Preceded by Alif (ا) or Waw (و) Sakinah/Maddiyah -> Waw Leen vs Alif/Waw Madd (Case 3)
+                if prev1["ch"] in ("ا", "و") and p1_v in ("sukun", "none") and (SHADDA not in prev1["diac"]):
+                    if prev1["ch"] == "و" and p2_v == "fatha":
+                        found.append({
+                            "start": span_start, "end": span_end,
+                            "rule_code": "raa_tafkheem",
+                            "sub_type": "raa_taf_3",
+                            "sub_label": "تفخيم — الحالة 3 (وقفاً بعد واو لين)",
+                            "matched_text": w_text,
+                            "target_letters": uthmani_text[span_start:span_end],
+                            "note": f"تفخيم الراء وقفاً{waqf_place} (الحالة 3): راء ساكنة للوقف وقبلها واو لين ساكنة مفتوح ما قبلها{wasl_hint}"
+                        })
+                    else:
+                        madd_desc = "ألف بعد فتح" if prev1["ch"] == "ا" else "واو بعد ضم"
+                        found.append({
+                            "start": span_start, "end": span_end,
+                            "rule_code": "raa_tafkheem",
+                            "sub_type": "raa_taf_3",
+                            "sub_label": "تفخيم — الحالة 3 (وقفاً بعد مد)",
+                            "matched_text": w_text,
+                            "target_letters": uthmani_text[span_start:span_end],
+                            "note": f"تفخيم الراء وقفاً{waqf_place} (الحالة 3): راء ساكنة للوقف وقبلها حرف مد ({madd_desc}){wasl_hint}"
+                        })
+                    continue
+
+                # 4d. Preceded by any other Sakin consonant (e.g. ٱلْفَجْرِ، ٱلْعَصْرِ، خُسْرٍ، حِجْرٍ، لِلذِّكْرِ)
+                if p1_v in ("sukun", "none") and (SHADDA not in prev1["diac"]):
+                    if p2_v == "kasra":
+                        found.append({
+                            "start": span_start, "end": span_end,
+                            "rule_code": "raa_tarqeeq",
+                            "sub_type": "raa_tar_3",
+                            "sub_label": "ترقيق — الحالة 3 (وقفاً بعد ساكن)",
+                            "matched_text": w_text,
+                            "target_letters": uthmani_text[span_start:span_end],
+                            "note": f"ترقيق الراء وقفاً{waqf_place} (الحالة 3): راء ساكنة للوقف وقبلها حرف ساكن غير مستعلٍ ({prev1['ch']}) وقبلهما مكسور{wasl_hint}"
+                        })
+                    else:
+                        found.append({
+                            "start": span_start, "end": span_end,
+                            "rule_code": "raa_tafkheem",
+                            "sub_type": "raa_taf_3",
+                            "sub_label": "تفخيم — الحالة 3 (وقفاً بعد ساكن)",
+                            "matched_text": w_text,
+                            "target_letters": uthmani_text[span_start:span_end],
+                            "note": f"تفخيم الراء وقفاً{waqf_place} (الحالة 3): راء ساكنة للوقف وقبلها حرف ساكن ({prev1['ch']}) وقبلهما مفتوح أو مضموم{wasl_hint}"
+                        })
+                    continue
+
+                # 4e. Preceded directly by a voweled consonant (e.g. مُّسْتَمِرٌّ، بِٱلْبِرِّ، ٱلسَّاحِرُ، سُعُرٍ، شَرٍّ)
                 if p1_v == "kasra":
                     found.append({
                         "start": span_start, "end": span_end,
                         "rule_code": "raa_tarqeeq",
-                        "sub_type": "raa_tar_2",
-                        "sub_label": "ترقيق — الحالة 2 (ساكنة بعد كسر)",
+                        "sub_type": "raa_tar_2_waqf",
+                        "sub_label": "ترقيق — الحالة 2 (وقفاً بعد كسر)",
                         "matched_text": w_text,
                         "target_letters": uthmani_text[span_start:span_end],
-                        "note": "ترقيق الراء وقفاً (الحالة 2): راء ساكنة للوقف وقبلها حرف مكسور" + wasl_hint
+                        "note": f"ترقيق الراء وقفاً{waqf_place} (الحالة 2): راء ساكنة للوقف وقبلها حرف مكسور ({prev1['ch']}){wasl_hint}"
                     })
                 else:
+                    v_ar = "مضموم" if p1_v == "damma" else "مفتوح"
                     found.append({
                         "start": span_start, "end": span_end,
                         "rule_code": "raa_tafkheem",
-                        "sub_type": "raa_taf_2",
-                        "sub_label": "تفخيم — الحالة 2 (ساكنة بعد فتح/ضم)",
+                        "sub_type": "raa_taf_2_waqf",
+                        "sub_label": "تفخيم — الحالة 2 (وقفاً بعد فتح/ضم)",
                         "matched_text": w_text,
                         "target_letters": uthmani_text[span_start:span_end],
-                        "note": "تفخيم الراء وقفاً (الحالة 2): راء ساكنة للوقف وقبلها حرف مفتوح أو مضموم" + wasl_hint
+                        "note": f"تفخيم الراء وقفاً{waqf_place} (الحالة 2): راء ساكنة للوقف وقبلها حرف {v_ar} ({prev1['ch']}){wasl_hint}"
                     })
                 continue
 
-        if v == "fatha" or (v == "tanween" and "\u064B" in diac):
+        # 5. Non-Waqf Voweled Raa (Case 1 Tafkheem / Case 1 Tarqeeq)
+        if v == "fatha" or is_tanween_fath:
+            note_f = (
+                "تفخيم الراء (الحالة 1): الراء مفتوحة منوّنة بالنصب (وتُمد مدّ عوض وقفاً بالتفخيم)."
+                if is_tanween_fath else
+                "تفخيم الراء (الحالة 1): الراء مفتوحة في نفسها."
+            )
             found.append({
                 "start": span_start, "end": span_end,
                 "rule_code": "raa_tafkheem",
@@ -1013,7 +1121,7 @@ def detect_raa_rules(uthmani_text, surah_id, ayah_number, letters=None):
                 "sub_label": "تفخيم — الحالة 1 (مفتوحة/مضمومة)",
                 "matched_text": w_text,
                 "target_letters": uthmani_text[span_start:span_end],
-                "note": "تفخيم الراء (الحالة 1): الراء مفتوحة في نفسها."
+                "note": note_f
             })
             continue
 
@@ -1041,7 +1149,24 @@ def detect_raa_rules(uthmani_text, surah_id, ayah_number, letters=None):
             })
             continue
 
-        if w_plain in RAA_CASE4_WORDS or any(w_plain.endswith(cw) for cw in RAA_CASE4_WORDS):
+        # 6. Original-Sukun Raa (mid-word, word-end mid-ayah, or original-sukun at ayah-end/waqf)
+        prev_let = letters[idx_in_list - 1] if (
+            idx_in_list > 0 and letters[idx_in_list - 1]["word_idx"] == item["word_idx"]
+        ) else None
+        next_let = letters[idx_in_list + 1] if (
+            idx_in_list + 1 < n_let and letters[idx_in_list + 1]["word_idx"] == item["word_idx"]
+        ) else None
+
+        # 6a. Case 4 (Acoustic check + fallback): Sakin after Kasra + non-maksur Isti'la letter in SAME word
+        is_case4_acoustic = (
+            prev_let is not None
+            and get_primary_vowel(prev_let["diac"]) == "kasra"
+            and next_let is not None
+            and next_let["ch"] in ISTILA_LETTERS
+            and get_primary_vowel(next_let["diac"]) in ("fatha", "damma")
+        )
+        if is_case4_acoustic or w_plain in RAA_CASE4_WORDS or any(w_plain.endswith(cw) for cw in RAA_CASE4_WORDS):
+            isti_ch = next_let["ch"] if next_let is not None else "الاستعلاء"
             found.append({
                 "start": span_start, "end": span_end,
                 "rule_code": "raa_tafkheem",
@@ -1049,15 +1174,34 @@ def detect_raa_rules(uthmani_text, surah_id, ayah_number, letters=None):
                 "sub_label": "تفخيم — الحالة 4 (استعلاء مفتوح)",
                 "matched_text": w_text,
                 "target_letters": uthmani_text[span_start:span_end],
-                "note": "تفخيم الراء (الحالة 4): راء ساكنة وقبلها مكسور لكن جاء بعدها حرف استعلاء مفتوح في نفس الكلمة."
+                "note": f"تفخيم الراء (الحالة 4): راء ساكنة وقبلها مكسور لكن جاء بعدها حرف استعلاء مفتوح ({isti_ch}) في نفس الكلمة."
             })
             continue
 
-        if idx_in_list > 0:
-            prev_let = letters[idx_in_list - 1]
-            if prev_let["word_idx"] == item["word_idx"] and (
-                prev_let["ch"] == "ٱ" or (prev_let["ch"] == "ا" and prev_let["pos_in_word"] == 0 and get_primary_vowel(prev_let["diac"]) in ("none", "kasra"))
-            ):
+        if prev_let is not None:
+            # 6b. Case 5: Preceded by Hamzat Wasl (distinguish وَٱرْ/فَٱرْ -> Case 2 after fatha vs initial ٱرْ -> Case 5)
+            is_hamzat_wasl = (
+                prev_let["ch"] == "ٱ"
+                or (prev_let["ch"] == "ا" and prev_let["pos_in_word"] == 0
+                    and get_primary_vowel(prev_let["diac"]) in ("none", "kasra"))
+            )
+            if is_hamzat_wasl:
+                if prev_let["pos_in_word"] > 0 and idx_in_list >= 2 and letters[idx_in_list - 2]["word_idx"] == item["word_idx"]:
+                    pre_wasl = letters[idx_in_list - 2]
+                    pre_v = get_primary_vowel(pre_wasl["diac"])
+                    if pre_v in ("fatha", "damma"):
+                        v_ar = "ضم" if pre_v == "damma" else "فتح"
+                        found.append({
+                            "start": span_start, "end": span_end,
+                            "rule_code": "raa_tafkheem",
+                            "sub_type": "raa_taf_2",
+                            "sub_label": "تفخيم — الحالة 2 (ساكنة بعد فتح/ضم)",
+                            "matched_text": w_text,
+                            "target_letters": uthmani_text[span_start:span_end],
+                            "note": f"تفخيم الراء (الحالة 2): راء ساكنة سُبقت بحرف ({pre_wasl['ch']}) بعده همزة وصل ساقطة وصلاً، فتُسبق بـ{v_ar} مباشر."
+                        })
+                        continue
+
                 ctx = extract_word_context(uthmani_text, span_start, span_end, expand_prev_word=(idx_in_list >= 2))
                 found.append({
                     "start": span_start, "end": span_end,
@@ -1066,37 +1210,47 @@ def detect_raa_rules(uthmani_text, surah_id, ayah_number, letters=None):
                     "sub_label": "تفخيم — الحالة 5 (همزة وصل)",
                     "matched_text": ctx if prev_let["pos_in_word"] == 0 and idx_in_list >= 2 and letters[idx_in_list - 2]["word_idx"] != item["word_idx"] else w_text,
                     "target_letters": uthmani_text[span_start:span_end],
-                    "note": "تفخيم الراء (الحالة 5): راء ساكنة وقبلها همزة وصل (كسر عارض)."
+                    "note": "تفخيم الراء (الحالة 5): راء ساكنة وقبلها همزة وصل (كسر عارض أو منفصل)."
                 })
                 continue
 
-            if prev_let["word_idx"] == item["word_idx"]:
-                pv = get_primary_vowel(prev_let["diac"])
-                if pv == "kasra":
-                    found.append({
-                        "start": span_start, "end": span_end,
-                        "rule_code": "raa_tarqeeq",
-                        "sub_type": "raa_tar_2",
-                        "sub_label": "ترقيق — الحالة 2 (ساكنة بعد كسر)",
-                        "matched_text": w_text,
-                        "target_letters": uthmani_text[span_start:span_end],
-                        "note": "ترقيق الراء (الحالة 2): راء ساكنة وقبلها حرف مكسور كسراً أصلياً."
-                    })
-                    continue
-                elif pv in ("fatha", "damma"):
-                    found.append({
-                        "start": span_start, "end": span_end,
-                        "rule_code": "raa_tafkheem",
-                        "sub_type": "raa_taf_2",
-                        "sub_label": "تفخيم — الحالة 2 (ساكنة بعد فتح/ضم)",
-                        "matched_text": w_text,
-                        "target_letters": uthmani_text[span_start:span_end],
-                        "note": "تفخيم الراء (الحالة 2): راء ساكنة وقبلها حرف مفتوح أو مضموم."
-                    })
-                    continue
+            # 6c. Case 2: Original Sukun after Kasra or Fatha/Damma
+            pv = get_primary_vowel(prev_let["diac"])
+            if pv == "kasra":
+                sukun_note = (
+                    f"ترقيق الراء (الحالة 2 — سكون أصلي وصلاً ووقفاً): راء ساكنة سكوناً أصلياً وقبلها حرف مكسور كسراً أصلياً ({prev_let['ch']})."
+                    if is_waqf_pos else
+                    f"ترقيق الراء (الحالة 2): راء ساكنة وقبلها حرف مكسور كسراً أصلياً ({prev_let['ch']})."
+                )
+                found.append({
+                    "start": span_start, "end": span_end,
+                    "rule_code": "raa_tarqeeq",
+                    "sub_type": "raa_tar_2",
+                    "sub_label": "ترقيق — الحالة 2 (ساكنة بعد كسر)",
+                    "matched_text": w_text,
+                    "target_letters": uthmani_text[span_start:span_end],
+                    "note": sukun_note
+                })
+                continue
+            elif pv in ("fatha", "damma") or (SUPERSCRIPT_ALIF in prev_let["diac"]):
+                v_ar = "مضموم" if pv == "damma" else "مفتوح"
+                sukun_note = (
+                    f"تفخيم الراء (الحالة 2 — سكون أصلي وصلاً ووقفاً): راء ساكنة سكوناً أصلياً وقبلها حرف {v_ar} ({prev_let['ch']})."
+                    if is_waqf_pos else
+                    f"تفخيم الراء (الحالة 2): راء ساكنة وقبلها حرف {v_ar} ({prev_let['ch']})."
+                )
+                found.append({
+                    "start": span_start, "end": span_end,
+                    "rule_code": "raa_tafkheem",
+                    "sub_type": "raa_taf_2",
+                    "sub_label": "تفخيم — الحالة 2 (ساكنة بعد فتح/ضم)",
+                    "matched_text": w_text,
+                    "target_letters": uthmani_text[span_start:span_end],
+                    "note": sukun_note
+                })
+                continue
 
     return found
-
 
 
 def _find_prev_base_letter(letters, char_idx):
@@ -2310,7 +2464,7 @@ def write_sqlite_database(surahs, ayahs, source_label, out_path=OUT_DB):
         ("surah_count", str(len(surahs))),
         ("ayah_count", str(len(ayahs))),
         ("match_count", str(len(match_rows))),
-        ("db_version", "9"),
+        ("db_version", "10"),
     ]
     cur.executemany("INSERT INTO meta (key, value) VALUES (?, ?)", meta_rows)
 
@@ -2318,7 +2472,7 @@ def write_sqlite_database(surahs, ayahs, source_label, out_path=OUT_DB):
     cur.execute("VACUUM;")
     conn.close()
     size_mb = os.path.getsize(out_path) / (1024 * 1024)
-    print(f"[OK] Built SQLite database v9: {out_path} ({size_mb:.2f} MB) | Surahs={len(surahs)} Ayahs={len(ayahs)} Matches={len(match_rows)}", flush=True)
+    print(f"[OK] Built SQLite database v10: {out_path} ({size_mb:.2f} MB) | Surahs={len(surahs)} Ayahs={len(ayahs)} Matches={len(match_rows)}", flush=True)
 
 
 def run_self_test():
@@ -2359,6 +2513,12 @@ def run_self_test():
         ("عَلَى ٱللَّهِ", "lafz_jalalah_tafkheem", "jalalah_fatha"),
         ("وَلِلَّهِ", "lafz_jalalah_tarqeeq", "jalalah_lillah"),
         ("ٱللَّهُ لَا إِلَٰهَ", "lafz_jalalah_tafkheem", "jalalah_start"),
+        ("ءَآللَّهُ أَذِنَ لَكُمْ", "lafz_jalalah_tafkheem", "jalalah_fatha"),
+        ("وَتَٱللَّهِ لَأَكِيدَنَّ", "lafz_jalalah_tafkheem", "jalalah_fatha"),
+        ("وَبِٱللَّهِ", "lafz_jalalah_tarqeeq", "jalalah_kasra"),
+        ("فَبِٱللَّهِ", "lafz_jalalah_tarqeeq", "jalalah_kasra"),
+        ("وَٱللَّهُ‌ۖ", "lafz_jalalah_tafkheem", "jalalah_fatha"),
+        ("بِكُلِّ شَىْءٍ‌ۖ ٱللَّهُ", "lafz_jalalah_tarqeeq", "jalalah_tanween"),
     ]
     for txt, exp_c, exp_st in jl_cases:
         res = detect_lafz_jalalah_rules(txt)
@@ -2370,14 +2530,34 @@ def run_self_test():
         ("مَرْيَمَ", 3, 45, "raa_tafkheem", "raa_taf_2"),
         ("وَٱلْفَجْرِ", 89, 1, "raa_tafkheem", "raa_taf_3"),
         ("قِرْطَاسٍ", 6, 7, "raa_tafkheem", "raa_taf_4"),
+        ("قِرْطَـٰسٍ", 6, 7, "raa_tafkheem", "raa_taf_4"),
+        ("لَبِٱلْمِرْصَـٰدِ", 89, 14, "raa_tafkheem", "raa_taf_4"),
         ("ٱرْجِعِي", 89, 28, "raa_tafkheem", "raa_taf_5"),
+        ("إِنِ ٱرْتَبْتُمْ", 65, 4, "raa_tafkheem", "raa_taf_5"),
+        ("وَٱرْحَمْنَا", 2, 286, "raa_tafkheem", "raa_taf_2"),
+        ("فَٱرْغَب", 94, 8, "raa_tafkheem", "raa_taf_2"),
         ("رِيحٌ", 10, 22, "raa_tarqeeq", "raa_tar_1"),
         ("فِرْعَوْنَ", 2, 49, "raa_tarqeeq", "raa_tar_2"),
+        ("فَٱصْبِرْ", 74, 7, "raa_tarqeeq", "raa_tar_2"),
+        ("فَلَا تَنْهَرْ", 93, 10, "raa_tafkheem", "raa_taf_2"),
         ("قَدِيرٌ", 2, 20, "raa_tarqeeq", "raa_tar_3"),
+        ("وَلَهُمْ عَذَابٌ كَبِيرٌ‌ۗ وَمَا", 2, 7, "raa_tarqeeq", "raa_tar_3"),
         ("خَيْرٍ", 2, 105, "raa_tarqeeq", "raa_tar_4"),
+        ("ذَٰلِكَ خَىْرٌ", 2, 2, "raa_tarqeeq", "raa_tar_4"),
+        ("عَذَابَ ٱلنَّـٰرِ", 2, 201, "raa_tafkheem", "raa_taf_3"),
+        ("تَجْرِى مِن تَحْتِهَا ٱلْأَنْهَـٰرُ", 2, 25, "raa_tafkheem", "raa_taf_3"),
+        ("مُّسْتَمِرٌّ", 54, 2, "raa_tarqeeq", "raa_tar_2_waqf"),
+        ("وَسُعُرٍ", 54, 24, "raa_tafkheem", "raa_taf_2_waqf"),
+        ("بِٱلْغَوْرِ", 67, 30, "raa_tafkheem", "raa_taf_3"),
         ("مَجْر۪ىٰهَا", 11, 41, "raa_tarqeeq", "raa_tar_imalah"),
         ("فِرْقٍ", 26, 63, "raa_wajhan", "raa_wajhan_wasl"),
         ("مِصْرَ", 12, 99, "raa_wajhan", "raa_wajhan_waqf"),
+        ("ٱلْقِطْرِ‌ۖ وَمِنَ", 34, 12, "raa_wajhan", "raa_wajhan_waqf"),
+        ("وَٱلَّيْلِ إِذَا يَسْرِ", 89, 4, "raa_wajhan", "raa_wajhan_waqf"),
+        ("فَكَيْفَ كَانَ عَذَابِى وَنُذُرِ", 54, 16, "raa_wajhan", "raa_wajhan_waqf"),
+        ("فَأَسْرِ بِأَهْلِكَ", 11, 81, "raa_wajhan", "raa_wajhan_waqf"),
+        ("بِٱلنُّذُرِ", 54, 23, "raa_tafkheem", "raa_taf_2_waqf"),
+        ("مِصْرًا", 2, 61, "raa_tafkheem", "raa_taf_1"),
     ]
     for txt, sid, anum, exp_c, exp_st in raa_cases:
         res = detect_raa_rules(txt, sid, anum)
@@ -2506,7 +2686,7 @@ def run_self_test():
     ov_u, ov_sp = parse_alquran_tajweed("مِ[u[ن رَّ]بِّهِمْ وَبِمَ[o[آ] أُنزِلَ")
     ql_u, ql_sp = parse_alquran_tajweed("لَمْ يَلِ[q[دْ] وَلَمْ يُولَ[q[دْ]")
     ak_u, ak_sp = parse_alquran_tajweed("تَبَّتْ يَدَآ أَبِى لَهَبٍ وَتَبَّ")
-    tmp_db = "/tmp/test_quran_tajweed_v9.db"
+    tmp_db = "/tmp/test_quran_tajweed_v10.db"
     sample_surahs = [{"id": 1, "name_ar": "سورة الفاتحة", "name_clean": "الفاتحة", "revelation_type": "مكية", "ayah_count": 6, "start_page": 1}]
     sample_ayahs = [
         {"id": 1, "surah_id": 1, "ayah_number": 1, "page": 1, "juz": 1, "hizb_quarter": 1, "text_uthmani": u1, "spans": sp1},
@@ -2519,7 +2699,7 @@ def run_self_test():
     write_sqlite_database(sample_surahs, sample_ayahs, "SelfTest", out_path=tmp_db)
     conn = sqlite3.connect(tmp_db)
     cur = conn.cursor()
-    assert cur.execute("SELECT value FROM meta WHERE key='db_version'").fetchone()[0] == "9"
+    assert cur.execute("SELECT value FROM meta WHERE key='db_version'").fetchone()[0] == "10"
     assert cur.execute("SELECT COUNT(*) FROM rules").fetchone()[0] == 32
     assert cur.execute("SELECT hizb_quarter FROM ayahs WHERE id=3").fetchone()[0] == 5
     ov_codes = {r[0] for r in cur.execute("SELECT rule_code FROM tajweed_matches WHERE ayah_id=3").fetchall()}
@@ -2537,7 +2717,7 @@ def run_self_test():
     assert {"noon_word", "noon_two_words", "tanween", "madd_munfasil_haqiqi", "qalqalah_sughra_end_wasl", "qalqalah_kubra_akbar"}.issubset(st_rows), f"Missing subtypes: {st_rows}"
     conn.close()
     os.remove(tmp_db)
-    print("[SELF-TEST PASSED] SQLite v9 (32 rules) + Qalqalah Sughra/Kubra/Akbar + Nested Tag Parser + 10-Rule Madd Engine verified!")
+    print("[SELF-TEST PASSED] SQLite v10 (32 rules) + Raa Waqf/Wasl Precision + Lafz al-Jalalah + Qalqalah + 10-Rule Madd Engine verified!")
 
 
 def main():
