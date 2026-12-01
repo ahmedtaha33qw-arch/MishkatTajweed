@@ -19,6 +19,7 @@ import re
 import sqlite3
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import urllib.request
 import urllib.error
 
@@ -210,7 +211,7 @@ FONT_URLS = [
 
 
 def http_get_bytes(url, retries=3, timeout=45):
-    headers = {"User-Agent": "MishkatTajweedBuilder/1.0.4 (Android App Build)"}
+    headers = {"User-Agent": "MishkatTajweedBuilder/1.1.0 (Android App Build)"}
     last_err = None
     for attempt in range(1, retries + 1):
         try:
@@ -2535,7 +2536,118 @@ def download_ui_arabic_font():
     print("[WARN] Could not download UI font; app will gracefully use system Arabic font.", flush=True)
 
 
-def write_sqlite_database(surahs, ayahs, source_label, out_path=OUT_DB):
+IRAB_SOURCE_LABEL = "الإعراب الميسّر (القرآن الكريم — spa5k/tafsir_api)"
+IRAB_MIRROR_TEMPLATES = [
+    "https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@v1.2.3/tafsir/al-i-rab-al-muyassar/{surah}.json",
+    "https://fastly.jsdelivr.net/gh/spa5k/tafsir_api@v1.2.3/tafsir/al-i-rab-al-muyassar/{surah}.json",
+    "https://raw.githubusercontent.com/spa5k/tafsir_api/main/tafsir/al-i-rab-al-muyassar/{surah}.json",
+    "https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/al-i-rab-al-muyassar/{surah}.json",
+]
+
+
+def clean_irab_text(raw_text):
+    """Cleans HTML/control artifacts from Al-Irab Al-Muyassar text while preserving readable structure."""
+    if not raw_text:
+        return ""
+    s = str(raw_text)
+    s = re.sub(r"<br\s*/?>", "\n", s, flags=re.IGNORECASE)
+    s = re.sub(r"</(?:p|div|li|h\d)>", "\n", s, flags=re.IGNORECASE)
+    s = re.sub(r"<[^>]+>", "", s)
+    s = html.unescape(s)
+    s = s.replace("\r\n", "\n").replace("\r", "\n")
+    s = re.sub(r"[ \t\f\v]+", " ", s)
+    s = re.sub(r" *\n *", "\n", s)
+    s = re.sub(r"\n{3,}", "\n\n", s)
+    return s.strip()
+
+
+def parse_irab_surah_payload(surah_id, payload):
+    """Parses per-surah JSON payload from spa5k/tafsir_api into {(surah_id, ayah_num): cleaned_text}."""
+    out = {}
+    items = None
+    if isinstance(payload, dict):
+        if isinstance(payload.get("ayahs"), list):
+            items = payload["ayahs"]
+        elif isinstance(payload.get("verses"), list):
+            items = payload["verses"]
+        else:
+            for k, v in payload.items():
+                if str(k).isdigit() and isinstance(v, str):
+                    txt = clean_irab_text(v)
+                    if txt:
+                        out[(int(surah_id), int(k))] = txt
+            return out
+    elif isinstance(payload, list):
+        items = payload
+
+    if items:
+        for entry in items:
+            if not isinstance(entry, dict):
+                continue
+            ayah_num = entry.get("ayah") or entry.get("verse") or entry.get("numberInSurah") or entry.get("ayah_number")
+            if ayah_num is None:
+                continue
+            try:
+                anum = int(ayah_num)
+            except (ValueError, TypeError):
+                continue
+            s_val = entry.get("surah") or entry.get("surah_id") or surah_id
+            try:
+                sid = int(s_val)
+            except (ValueError, TypeError):
+                sid = int(surah_id)
+            txt = clean_irab_text(entry.get("text") or entry.get("irab") or "")
+            if txt:
+                out[(sid, anum)] = txt
+    return out
+
+
+def _fetch_irab_single_surah(surah_id):
+    last_err = None
+    for tmpl in IRAB_MIRROR_TEMPLATES:
+        url = tmpl.format(surah=surah_id)
+        try:
+            data = http_get_json(url, timeout=45, retries=2)
+            parsed = parse_irab_surah_payload(surah_id, data)
+            if parsed:
+                return surah_id, parsed
+        except Exception as e:
+            last_err = e
+    raise RuntimeError(f"Failed to fetch Al-Irab Al-Muyassar for Surah {surah_id}: {last_err}")
+
+
+def fetch_irab_al_muyassar():
+    """Fetches Al-Irab Al-Muyassar for all 114 surahs in parallel with multi-mirror fallback."""
+    print("[INFO] Fetching Al-Irab Al-Muyassar (114 Surahs) in parallel...", flush=True)
+    irab_map = {}
+    failed_surahs = []
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        futures = {pool.submit(_fetch_irab_single_surah, sid): sid for sid in range(1, 115)}
+        for fut in as_completed(futures):
+            sid = futures[fut]
+            try:
+                _, parsed = fut.result()
+                irab_map.update(parsed)
+            except Exception as e:
+                print(f"[WARN] Irab fetch failed for Surah {sid}: {e}", flush=True)
+                failed_surahs.append(sid)
+
+    for sid in list(failed_surahs):
+        try:
+            time.sleep(1.5)
+            _, parsed = _fetch_irab_single_surah(sid)
+            irab_map.update(parsed)
+            failed_surahs.remove(sid)
+        except Exception as e:
+            print(f"[WARN] Irab retry failed for Surah {sid}: {e}", flush=True)
+
+    print(f"[OK] Fetched Al-Irab Al-Muyassar: {len(irab_map)} ayahs (failed surahs: {len(failed_surahs)})", flush=True)
+    if len(irab_map) < 5500:
+        raise RuntimeError(f"Irab integrity check failed: expected >= 5500 ayahs, got {len(irab_map)}")
+    return irab_map, IRAB_SOURCE_LABEL
+
+
+def write_sqlite_database(surahs, ayahs, source_label, out_path=OUT_DB, irab_map=None, irab_source_label=""):
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     if os.path.exists(out_path):
         os.remove(out_path)
@@ -2594,6 +2706,14 @@ def write_sqlite_database(surahs, ayahs, source_label, out_path=OUT_DB):
             matched_text TEXT NOT NULL,
             target_letters TEXT NOT NULL,
             note TEXT NOT NULL
+        );
+
+        CREATE TABLE ayah_irab (
+            surah_id INTEGER NOT NULL,
+            ayah_number INTEGER NOT NULL,
+            irab_text TEXT NOT NULL,
+            irab_plain TEXT NOT NULL,
+            PRIMARY KEY (surah_id, ayah_number)
         );
     """)
 
@@ -2753,6 +2873,17 @@ def write_sqlite_database(surahs, ayahs, source_label, out_path=OUT_DB):
         match_rows,
     )
 
+    irab_rows = []
+    if irab_map:
+        for (sid, anum), txt in sorted(irab_map.items()):
+            cleaned = clean_irab_text(txt)
+            if cleaned:
+                irab_rows.append((sid, anum, cleaned, normalize_arabic_plain(cleaned)))
+        cur.executemany(
+            "INSERT OR REPLACE INTO ayah_irab (surah_id, ayah_number, irab_text, irab_plain) VALUES (?, ?, ?, ?)",
+            irab_rows,
+        )
+
     cur.executescript("""
         CREATE INDEX idx_ayahs_page ON ayahs(page, id);
         CREATE INDEX idx_ayahs_surah ON ayahs(surah_id, ayah_number);
@@ -2761,6 +2892,7 @@ def write_sqlite_database(surahs, ayahs, source_label, out_path=OUT_DB):
         CREATE INDEX idx_matches_ayah ON tajweed_matches(surah_id, ayah_number);
         CREATE INDEX idx_matches_rule ON tajweed_matches(rule_code);
         CREATE INDEX idx_matches_subtype ON tajweed_matches(sub_type);
+        CREATE INDEX idx_irab_surah ON ayah_irab(surah_id, ayah_number);
     """)
 
     meta_rows = [
@@ -2769,7 +2901,9 @@ def write_sqlite_database(surahs, ayahs, source_label, out_path=OUT_DB):
         ("surah_count", str(len(surahs))),
         ("ayah_count", str(len(ayahs))),
         ("match_count", str(len(match_rows))),
-        ("db_version", "12"),
+        ("irab_source", irab_source_label or IRAB_SOURCE_LABEL),
+        ("irab_count", str(len(irab_rows))),
+        ("db_version", "13"),
     ]
     cur.executemany("INSERT INTO meta (key, value) VALUES (?, ?)", meta_rows)
 
@@ -2777,7 +2911,7 @@ def write_sqlite_database(surahs, ayahs, source_label, out_path=OUT_DB):
     cur.execute("VACUUM;")
     conn.close()
     size_mb = os.path.getsize(out_path) / (1024 * 1024)
-    print(f"[OK] Built SQLite database v12: {out_path} ({size_mb:.2f} MB) | Surahs={len(surahs)} Ayahs={len(ayahs)} Matches={len(match_rows)}", flush=True)
+    print(f"[OK] Built SQLite database v13: {out_path} ({size_mb:.2f} MB) | Surahs={len(surahs)} Ayahs={len(ayahs)} Matches={len(match_rows)} Irab={len(irab_rows)}", flush=True)
 
 
 def run_self_test():
@@ -2991,7 +3125,7 @@ def run_self_test():
     ov_u, ov_sp = parse_alquran_tajweed("مِ[u[ن رَّ]بِّهِمْ وَبِمَ[o[آ] أُنزِلَ")
     ql_u, ql_sp = parse_alquran_tajweed("لَمْ يَلِ[q[دْ] وَلَمْ يُولَ[q[دْ]")
     ak_u, ak_sp = parse_alquran_tajweed("تَبَّتْ يَدَآ أَبِى لَهَبٍ وَتَبَّ")
-    tmp_db = "/tmp/test_quran_tajweed_v12.db"
+    tmp_db = "/tmp/test_quran_tajweed_v13.db"
     sample_surahs = [{"id": 1, "name_ar": "سورة الفاتحة", "name_clean": "الفاتحة", "revelation_type": "مكية", "ayah_count": 6, "start_page": 1}]
     sample_ayahs = [
         {"id": 1, "surah_id": 1, "ayah_number": 1, "page": 1, "juz": 1, "hizb_quarter": 1, "text_uthmani": u1, "spans": sp1},
@@ -3001,10 +3135,20 @@ def run_self_test():
         {"id": 5, "surah_id": 112, "ayah_number": 3, "page": 604, "juz": 30, "hizb_quarter": 240, "text_uthmani": ql_u, "spans": ql_sp},
         {"id": 6, "surah_id": 111, "ayah_number": 1, "page": 603, "juz": 30, "hizb_quarter": 240, "text_uthmani": ak_u, "spans": ak_sp},
     ]
-    write_sqlite_database(sample_surahs, sample_ayahs, "SelfTest", out_path=tmp_db)
+    sample_irab_payload = {
+        "ayahs": [
+            {"surah": 1, "ayah": 1, "text": "<p>(بِسْمِ) جار ومجرور متعلقان بمحذوف تقديره أبتدئ. (اللَّهِ) لفظ الجلالة مضاف إليه مجرور.</p>"},
+            {"surah": 1, "ayah": 2, "text": "(الْحَمْدُ) مبتدأ مرفوع وعلامة رفعه الضمة. (لِلَّهِ) جار ومجرور متعلقان بمحذوف خبر."},
+        ]
+    }
+    sample_irab = parse_irab_surah_payload(1, sample_irab_payload)
+    assert len(sample_irab) == 2 and "<p>" not in sample_irab[(1, 1)]
+    write_sqlite_database(sample_surahs, sample_ayahs, "SelfTest", out_path=tmp_db, irab_map=sample_irab, irab_source_label="الإعراب الميسّر (اختبار)")
     conn = sqlite3.connect(tmp_db)
     cur = conn.cursor()
-    assert cur.execute("SELECT value FROM meta WHERE key='db_version'").fetchone()[0] == "12"
+    assert cur.execute("SELECT value FROM meta WHERE key='db_version'").fetchone()[0] == "13"
+    assert cur.execute("SELECT COUNT(*) FROM ayah_irab").fetchone()[0] == 2
+    assert cur.execute("SELECT COUNT(*) FROM ayah_irab WHERE irab_plain LIKE ?", ("%" + normalize_arabic_plain("مبتدأ") + "%",)).fetchone()[0] == 1
     assert cur.execute("SELECT COUNT(*) FROM rules").fetchone()[0] == 34
     assert cur.execute("SELECT hizb_quarter FROM ayahs WHERE id=3").fetchone()[0] == 5
     ov_codes = {r[0] for r in cur.execute("SELECT rule_code FROM tajweed_matches WHERE ayah_id=3").fetchall()}
@@ -3043,7 +3187,7 @@ def run_self_test():
         got_list = [(x["rule_code"], x["sub_type"]) for x in res_al]
         assert got_list == exp_list, f"Alif failed for {txt}: got={got_list}, exp={exp_list}"
 
-    print("[SELF-TEST PASSED] SQLite v12 (34 rules) + Alif Tafkheem/Tarqeeq + Raa Waqf/Wasl + Lafz al-Jalalah + Qalqalah + 10-Rule Madd Engine verified!")
+    print("[SELF-TEST PASSED] SQLite v13 (34 rules + Al-Irab Al-Muyassar) + Alif + Raa + Jalalah + Qalqalah + 10-Rule Madd Engine verified!")
 
 
 def main():
@@ -3065,7 +3209,8 @@ def main():
     if len(pages) != 604 or min(pages) != 1 or max(pages) != 604:
         raise RuntimeError(f"Integrity check failed: expected 604 pages (1..604), got {len(pages)}")
 
-    write_sqlite_database(surahs, ayahs, source_label, OUT_DB)
+    irab_map, irab_src = fetch_irab_al_muyassar()
+    write_sqlite_database(surahs, ayahs, source_label, OUT_DB, irab_map=irab_map, irab_source_label=irab_src)
     download_uthmanic_font()
     download_ui_arabic_font()
 
