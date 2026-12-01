@@ -204,7 +204,7 @@ FONT_URLS = [
 
 
 def http_get_bytes(url, retries=3, timeout=45):
-    headers = {"User-Agent": "MishkatTajweedBuilder/1.0.1 (Android App Build)"}
+    headers = {"User-Agent": "MishkatTajweedBuilder/1.0.2 (Android App Build)"}
     last_err = None
     for attempt in range(1, retries + 1):
         try:
@@ -1107,13 +1107,50 @@ def detect_raa_rules(uthmani_text, surah_id, ayah_number, letters=None):
                     })
                 continue
 
+        # Helper for mid-ayah word-final voweled Raa: compute test/emergency Waqf ruling
+        def build_mid_ayah_waqf_hint():
+            if not is_word_end or idx_in_list <= 0:
+                return ""
+            prev1 = letters[idx_in_list - 1]
+            if prev1["word_idx"] != item["word_idx"]:
+                return ""
+            p1_v = get_primary_vowel(prev1["diac"])
+            prev2 = letters[idx_in_list - 2] if (
+                idx_in_list >= 2 and letters[idx_in_list - 2]["word_idx"] == item["word_idx"]
+            ) else None
+            p2_v = get_primary_vowel(prev2["diac"]) if prev2 else "none"
+
+            if SUPERSCRIPT_ALIF in prev1["diac"]:
+                return " — وعند الوقف عليها اختباراً أو اضطراراً: تفخيم (الحالة 3) لأنها ساكنة للوقف وقبلها ألف مدية (ألف خنجرية)."
+            if prev1["ch"] in ("ي", "ى", "ٮ") and p1_v in ("sukun", "none") and (SHADDA not in prev1["diac"]):
+                if p2_v == "fatha":
+                    return " — وعند الوقف عليها اختباراً أو اضطراراً: ترقيق (الحالة 4) لأنها ساكنة للوقف وقبلها ياء لين (ياء ساكنة قبلها فتح)."
+                return " — وعند الوقف عليها اختباراً أو اضطراراً: ترقيق (الحالة 3) لأنها ساكنة للوقف وقبلها ياء مدية."
+            if prev1["ch"] in ("ا", "و") and p1_v in ("sukun", "none") and (SHADDA not in prev1["diac"]):
+                if prev1["ch"] == "و" and p2_v == "fatha":
+                    return " — وعند الوقف عليها اختباراً أو اضطراراً: تفخيم (الحالة 3) لأنها ساكنة للوقف وقبلها واو لين ساكنة مفتوح ما قبلها."
+                madd_desc = "ألف بعد فتح" if prev1["ch"] == "ا" else "واو بعد ضم"
+                return f" — وعند الوقف عليها اختباراً أو اضطراراً: تفخيم (الحالة 3) لأنها ساكنة للوقف وقبلها حرف مد ({madd_desc})."
+            if p1_v in ("sukun", "none") and (SHADDA not in prev1["diac"]):
+                if p2_v == "kasra":
+                    return f" — وعند الوقف عليها اختباراً أو اضطراراً: ترقيق (الحالة 3) لأنها ساكنة للوقف وقبلها حرف ساكن غير مستعلٍ ({prev1['ch']}) وقبلهما مكسور."
+                return f" — وعند الوقف عليها اختباراً أو اضطراراً: تفخيم (الحالة 3) لأنها ساكنة للوقف وقبلها حرف ساكن ({prev1['ch']}) وقبلهما مفتوح أو مضموم."
+            if p1_v == "kasra":
+                return f" — وعند الوقف عليها اختباراً أو اضطراراً: ترقيق (الحالة 2) لأنها ساكنة للوقف وقبلها حرف مكسور ({prev1['ch']})."
+            v_ar = "مضموم" if p1_v == "damma" else "مفتوح"
+            return f" — وعند الوقف عليها اختباراً أو اضطراراً: تفخيم (الحالة 2) لأنها ساكنة للوقف وقبلها حرف {v_ar} ({prev1['ch']})."
+
         # 5. Non-Waqf Voweled Raa (Case 1 Tafkheem / Case 1 Tarqeeq)
         if v == "fatha" or is_tanween_fath:
-            note_f = (
-                "تفخيم الراء (الحالة 1): الراء مفتوحة منوّنة بالنصب (وتُمد مدّ عوض وقفاً بالتفخيم)."
-                if is_tanween_fath else
-                "تفخيم الراء (الحالة 1): الراء مفتوحة في نفسها."
-            )
+            if is_tanween_fath:
+                note_f = "تفخيم الراء (الحالة 1): الراء مفتوحة منوّنة بالنصب (وتُمد مدّ عوض وقفاً بالتفخيم)."
+            else:
+                waqf_h = build_mid_ayah_waqf_hint()
+                note_f = (
+                    f"تفخيم الراء وصلاً (الحالة 1): الراء مفتوحة في نفسها{waqf_h}"
+                    if waqf_h else
+                    "تفخيم الراء (الحالة 1): الراء مفتوحة في نفسها."
+                )
             found.append({
                 "start": span_start, "end": span_end,
                 "rule_code": "raa_tafkheem",
@@ -1126,6 +1163,12 @@ def detect_raa_rules(uthmani_text, surah_id, ayah_number, letters=None):
             continue
 
         if v == "damma" or (v == "tanween" and "\u064C" in diac):
+            waqf_h = build_mid_ayah_waqf_hint()
+            note_d = (
+                f"تفخيم الراء وصلاً (الحالة 1): الراء مضمومة في نفسها{waqf_h}"
+                if waqf_h else
+                "تفخيم الراء (الحالة 1): الراء مضمومة في نفسها."
+            )
             found.append({
                 "start": span_start, "end": span_end,
                 "rule_code": "raa_tafkheem",
@@ -1133,11 +1176,17 @@ def detect_raa_rules(uthmani_text, surah_id, ayah_number, letters=None):
                 "sub_label": "تفخيم — الحالة 1 (مفتوحة/مضمومة)",
                 "matched_text": w_text,
                 "target_letters": uthmani_text[span_start:span_end],
-                "note": "تفخيم الراء (الحالة 1): الراء مضمومة في نفسها."
+                "note": note_d
             })
             continue
 
         if v == "kasra" or (v == "tanween" and "\u064D" in diac):
+            waqf_h = build_mid_ayah_waqf_hint()
+            note_k = (
+                f"ترقيق الراء وصلاً (الحالة 1): الراء مكسورة في نفسها{waqf_h}"
+                if waqf_h else
+                "ترقيق الراء (الحالة 1): الراء مكسورة في نفسها."
+            )
             found.append({
                 "start": span_start, "end": span_end,
                 "rule_code": "raa_tarqeeq",
@@ -1145,7 +1194,7 @@ def detect_raa_rules(uthmani_text, surah_id, ayah_number, letters=None):
                 "sub_label": "ترقيق — الحالة 1 (مكسورة)",
                 "matched_text": w_text,
                 "target_letters": uthmani_text[span_start:span_end],
-                "note": "ترقيق الراء (الحالة 1): الراء مكسورة في نفسها."
+                "note": note_k
             })
             continue
 
@@ -2464,7 +2513,7 @@ def write_sqlite_database(surahs, ayahs, source_label, out_path=OUT_DB):
         ("surah_count", str(len(surahs))),
         ("ayah_count", str(len(ayahs))),
         ("match_count", str(len(match_rows))),
-        ("db_version", "10"),
+        ("db_version", "11"),
     ]
     cur.executemany("INSERT INTO meta (key, value) VALUES (?, ?)", meta_rows)
 
@@ -2472,7 +2521,7 @@ def write_sqlite_database(surahs, ayahs, source_label, out_path=OUT_DB):
     cur.execute("VACUUM;")
     conn.close()
     size_mb = os.path.getsize(out_path) / (1024 * 1024)
-    print(f"[OK] Built SQLite database v10: {out_path} ({size_mb:.2f} MB) | Surahs={len(surahs)} Ayahs={len(ayahs)} Matches={len(match_rows)}", flush=True)
+    print(f"[OK] Built SQLite database v11: {out_path} ({size_mb:.2f} MB) | Surahs={len(surahs)} Ayahs={len(ayahs)} Matches={len(match_rows)}", flush=True)
 
 
 def run_self_test():
@@ -2686,7 +2735,7 @@ def run_self_test():
     ov_u, ov_sp = parse_alquran_tajweed("مِ[u[ن رَّ]بِّهِمْ وَبِمَ[o[آ] أُنزِلَ")
     ql_u, ql_sp = parse_alquran_tajweed("لَمْ يَلِ[q[دْ] وَلَمْ يُولَ[q[دْ]")
     ak_u, ak_sp = parse_alquran_tajweed("تَبَّتْ يَدَآ أَبِى لَهَبٍ وَتَبَّ")
-    tmp_db = "/tmp/test_quran_tajweed_v10.db"
+    tmp_db = "/tmp/test_quran_tajweed_v11.db"
     sample_surahs = [{"id": 1, "name_ar": "سورة الفاتحة", "name_clean": "الفاتحة", "revelation_type": "مكية", "ayah_count": 6, "start_page": 1}]
     sample_ayahs = [
         {"id": 1, "surah_id": 1, "ayah_number": 1, "page": 1, "juz": 1, "hizb_quarter": 1, "text_uthmani": u1, "spans": sp1},
@@ -2699,7 +2748,7 @@ def run_self_test():
     write_sqlite_database(sample_surahs, sample_ayahs, "SelfTest", out_path=tmp_db)
     conn = sqlite3.connect(tmp_db)
     cur = conn.cursor()
-    assert cur.execute("SELECT value FROM meta WHERE key='db_version'").fetchone()[0] == "10"
+    assert cur.execute("SELECT value FROM meta WHERE key='db_version'").fetchone()[0] == "11"
     assert cur.execute("SELECT COUNT(*) FROM rules").fetchone()[0] == 32
     assert cur.execute("SELECT hizb_quarter FROM ayahs WHERE id=3").fetchone()[0] == 5
     ov_codes = {r[0] for r in cur.execute("SELECT rule_code FROM tajweed_matches WHERE ayah_id=3").fetchall()}
@@ -2717,7 +2766,7 @@ def run_self_test():
     assert {"noon_word", "noon_two_words", "tanween", "madd_munfasil_haqiqi", "qalqalah_sughra_end_wasl", "qalqalah_kubra_akbar"}.issubset(st_rows), f"Missing subtypes: {st_rows}"
     conn.close()
     os.remove(tmp_db)
-    print("[SELF-TEST PASSED] SQLite v10 (32 rules) + Raa Waqf/Wasl Precision + Lafz al-Jalalah + Qalqalah + 10-Rule Madd Engine verified!")
+    print("[SELF-TEST PASSED] SQLite v11 (32 rules) + Raa Waqf/Wasl Precision + Lafz al-Jalalah + Qalqalah + 10-Rule Madd Engine verified!")
 
 
 def main():
