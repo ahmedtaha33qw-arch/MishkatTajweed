@@ -395,7 +395,7 @@ public class MushafFragment extends Fragment {
         addFilterChip("ALL", "المصحف المبين (الكل)");
         addFilterChip(MushafDatabaseHelper.FILTER_MADD_GROUP, "أحكام المدود (الكل)");
         addFilterChip(MushafDatabaseHelper.FILTER_QALQALAH_GROUP, "القلقلة (صغرى وكبرى)");
-        addFilterChip(MushafDatabaseHelper.FILTER_TAFKHEEM_GROUP, "التفخيم والترقيق (الراء ولفظ الجلالة)");
+        addFilterChip(MushafDatabaseHelper.FILTER_TAFKHEEM_GROUP, "التفخيم والترقيق (الألف والراء والجلالة)");
         for (MushafDatabaseHelper.RuleInfo r : rulesMap.values()) {
             addFilterChip(r.code, r.nameAr);
         }
@@ -521,7 +521,7 @@ public class MushafFragment extends Fragment {
         ruleNavBar.setVisibility(View.VISIBLE);
         String rName;
         if (MushafDatabaseHelper.FILTER_TAFKHEEM_GROUP.equals(selectedRuleFilter)) {
-            rName = "الراء ولفظ الجلالة";
+            rName = "الألف والراء ولفظ الجلالة";
         } else if (MushafDatabaseHelper.FILTER_MADD_GROUP.equals(selectedRuleFilter)) {
             rName = "أحكام المدود";
         } else if (MushafDatabaseHelper.FILTER_QALQALAH_GROUP.equals(selectedRuleFilter)) {
@@ -559,7 +559,7 @@ public class MushafFragment extends Fragment {
         if ("#0284C7".equalsIgnoreCase(hex) || "#2563EB".equalsIgnoreCase(hex)) return "#60A5FA";
         if ("#1E3A8A".equalsIgnoreCase(hex)) return "#93C5FD";
         if ("#0369A1".equalsIgnoreCase(hex)) return "#38BDF8";
-        if ("#7C2D12".equalsIgnoreCase(hex)) return "#FDBA74";
+        if ("#7C2D12".equalsIgnoreCase(hex) || "#9A3412".equalsIgnoreCase(hex)) return "#FDBA74";
         if ("#0891B2".equalsIgnoreCase(hex)) return "#22D3EE";
         if ("#7E22CE".equalsIgnoreCase(hex)) return "#D8B4FE";
         if ("#7C3AED".equalsIgnoreCase(hex)) return "#C084FC";
@@ -590,20 +590,20 @@ public class MushafFragment extends Fragment {
                 } else if (MushafDatabaseHelper.FILTER_MADD_GROUP.equals(selectedRuleFilter)
                         && MushafDatabaseHelper.isMaddRuleCode(r.code)) {
                     ruleCssLight.append("body:not(.colors-off) .r_").append(r.code)
-                            .append("{color:").append(r.colorHex)
+                            .append("{pointer-events:auto;cursor:pointer;color:").append(r.colorHex)
                             .append(";background-color:rgba(217,119,6,0.16);}");
                     ruleCssDark.append("body.theme-dark:not(.colors-off) .r_").append(r.code)
-                            .append("{color:").append(dHex)
+                            .append("{pointer-events:auto;cursor:pointer;color:").append(dHex)
                             .append(";background-color:rgba(251,191,36,0.20);}");
                 } else if (MushafDatabaseHelper.FILTER_QALQALAH_GROUP.equals(selectedRuleFilter)
                         && MushafDatabaseHelper.isQalqalahRuleCode(r.code)) {
                     String qBgL = "qalqalah_kubra".equals(r.code) ? "rgba(29,78,216,0.16)" : "rgba(14,165,233,0.16)";
                     String qBgD = "qalqalah_kubra".equals(r.code) ? "rgba(129,140,248,0.22)" : "rgba(56,189,248,0.20)";
                     ruleCssLight.append("body:not(.colors-off) .r_").append(r.code)
-                            .append("{color:").append(r.colorHex)
+                            .append("{pointer-events:auto;cursor:pointer;color:").append(r.colorHex)
                             .append(";background-color:").append(qBgL).append(";}");
                     ruleCssDark.append("body.theme-dark:not(.colors-off) .r_").append(r.code)
-                            .append("{color:").append(dHex)
+                            .append("{pointer-events:auto;cursor:pointer;color:").append(dHex)
                             .append(";background-color:").append(qBgD).append(";}");
                 } else if (MushafDatabaseHelper.FILTER_TAFKHEEM_GROUP.equals(selectedRuleFilter)
                         && MushafDatabaseHelper.isTafkheemRuleCode(r.code)) {
@@ -612,17 +612,17 @@ public class MushafFragment extends Fragment {
                     String bgDark = r.code.contains("tarqeeq") ? "rgba(34,211,238,0.20)"
                             : (r.code.contains("wajhan") ? "rgba(216,180,254,0.24)" : "rgba(253,186,116,0.20)");
                     ruleCssLight.append("body:not(.colors-off) .r_").append(r.code)
-                            .append("{color:").append(r.colorHex)
+                            .append("{pointer-events:auto;cursor:pointer;color:").append(r.colorHex)
                             .append(";background-color:").append(bgLight).append(";}");
                     ruleCssDark.append("body.theme-dark:not(.colors-off) .r_").append(r.code)
-                            .append("{color:").append(dHex)
+                            .append("{pointer-events:auto;cursor:pointer;color:").append(dHex)
                             .append(";background-color:").append(bgDark).append(";}");
                 } else if (selectedRuleFilter.equals(r.code)) {
                     ruleCssLight.append("body:not(.colors-off) .r_").append(r.code)
-                            .append("{color:").append(r.colorHex)
+                            .append("{pointer-events:auto;cursor:pointer;color:").append(r.colorHex)
                             .append(";background-color:rgba(217,119,6,0.20);text-shadow:0 0 1px ").append(r.colorHex).append(";}");
                     ruleCssDark.append("body.theme-dark:not(.colors-off) .r_").append(r.code)
-                            .append("{color:").append(dHex)
+                            .append("{pointer-events:auto;cursor:pointer;color:").append(dHex)
                             .append(";background-color:rgba(251,191,36,0.24);text-shadow:0 0 2px rgba(251,191,36,0.45);}");
                 }
             }
@@ -631,6 +631,7 @@ public class MushafFragment extends Fragment {
         boolean isSpecialOrnamentalPage = (currentPage == 1 || currentPage == 2);
         String bodyClasses = "theme-" + currentTheme
                 + (colorsEnabled ? "" : " colors-off")
+                + (!"ALL".equals(selectedRuleFilter) ? " filtered-mode" : "")
                 + (isSpecialOrnamentalPage ? " special-page" : "");
         String animClass = animDir > 0 ? " anim-next" : (animDir < 0 ? " anim-prev" : "");
 
@@ -670,6 +671,7 @@ public class MushafFragment extends Fragment {
             .append(".mushaf-text{font-family:'Uthmanic',serif;font-size:").append(fontSizePx).append("px;line-height:2.25;text-align:justify;word-spacing:2px;}")
             .append(".ayah-end{font-size:0.8em;margin:0 4px;cursor:pointer;padding:0 2px;}")
             .append(".tj{cursor:pointer;}")
+            .append("body.filtered-mode .tj{pointer-events:none;cursor:default;}")
             .append("body.colors-off .tj{cursor:default;}")
             .append(".active-hl{background-color:rgba(250,204,21,0.58) !important;text-shadow:0 0 8px rgba(217,119,6,0.55);}")
             .append("body.theme-dark .active-hl{background-color:rgba(250,204,21,0.42) !important;color:#FEF08A !important;}")

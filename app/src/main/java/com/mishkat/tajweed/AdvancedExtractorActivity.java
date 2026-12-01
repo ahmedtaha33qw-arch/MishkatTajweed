@@ -213,8 +213,8 @@ public class AdvancedExtractorActivity extends AppCompatActivity {
                 if (initSurah >= 0) {
                     applyInitialSelection(initSurah, initRule, initAyahFrom, initAyahTo);
                 } else {
-                    // Default curriculum preset: An-Nisa 131-133 (Raa & Lafz al-Jalalah)
-                    applyPreset(4, 131, 133, MushafDatabaseHelper.QUIZ_TOPIC_TAFKHEEM, "التفخيم والترقيق معاً", "ALL", "جميع أحكام الباب");
+                    // Default curriculum preset: An-Nisa 131-134 (Alif, Raa & Lafz al-Jalalah)
+                    applyPreset(4, 131, 134, MushafDatabaseHelper.QUIZ_TOPIC_TAFKHEEM, "التفخيم والترقيق معاً", "ALL", "جميع أحكام الباب");
                 }
             });
         });
@@ -260,6 +260,9 @@ public class AdvancedExtractorActivity extends AppCompatActivity {
             } else if (ruleCode.startsWith("lafz_jalalah_")) {
                 selectedCategoryCode = MushafDatabaseHelper.QUIZ_TOPIC_JALALAH;
                 selectedCategoryLabel = "لام لفظ الجلالة";
+            } else if (ruleCode.startsWith("alif_")) {
+                selectedCategoryCode = MushafDatabaseHelper.QUIZ_TOPIC_ALIF;
+                selectedCategoryLabel = "الألف المدية";
             } else {
                 selectedCategoryCode = MushafDatabaseHelper.QUIZ_TOPIC_ALL;
                 selectedCategoryLabel = "جميع الأبواب";
@@ -282,8 +285,8 @@ public class AdvancedExtractorActivity extends AppCompatActivity {
 
     private void setupCurriculumPresets() {
         chipGroupPresets.removeAllViews();
-        addPresetChip("النساء 131–133 (الراء ولفظ الجلالة)", () ->
-                applyPreset(4, 131, 133, MushafDatabaseHelper.QUIZ_TOPIC_TAFKHEEM, "التفخيم والترقيق معاً", "ALL", "جميع أحكام الباب"));
+        addPresetChip("النساء 131–134 (الألف والراء والجلالة)", () ->
+                applyPreset(4, 131, 134, MushafDatabaseHelper.QUIZ_TOPIC_TAFKHEEM, "التفخيم والترقيق معاً", "ALL", "جميع أحكام الباب"));
         addPresetChip("الغاشية (النون والتنوين)", () ->
                 applyPreset(88, 0, 0, MushafDatabaseHelper.QUIZ_TOPIC_NOON, "النون الساكنة والتنوين", "ALL", "جميع أحكام الباب"));
         addPresetChip("الفيل (الميم الساكنة)", () ->
@@ -294,12 +297,12 @@ public class AdvancedExtractorActivity extends AppCompatActivity {
                 applyPreset(78, 0, 0, MushafDatabaseHelper.QUIZ_TOPIC_NOON, "النون الساكنة والتنوين", "idgham_ghunnah", "إدغام بغنة"));
         addPresetChip("الأنعام 80 (تمرين المدود)", () ->
                 applyPreset(6, 80, 80, MushafDatabaseHelper.QUIZ_TOPIC_MADD, "أحكام المدود", "ALL", "جميع أحكام الباب"));
-        addPresetChip("الشورى (المدود)", () ->
-                applyPreset(42, 0, 0, MushafDatabaseHelper.QUIZ_TOPIC_MADD, "أحكام المدود", "ALL", "جميع أحكام الباب"));
+        addPresetChip("الشورى 1–10 (المدود)", () ->
+                applyPreset(42, 1, 10, MushafDatabaseHelper.QUIZ_TOPIC_MADD, "أحكام المدود", "ALL", "جميع أحكام الباب"));
         addPresetChip("البروج (القلقلة صغرى وكبرى)", () ->
                 applyPreset(85, 0, 0, MushafDatabaseHelper.QUIZ_TOPIC_QALQALAH, "أحكام القلقلة", "ALL", "جميع أحكام الباب"));
-        addPresetChip("الأنعام 106–115 (الراء)", () ->
-                applyPreset(6, 106, 115, MushafDatabaseHelper.QUIZ_TOPIC_RAA, "أحكام الراء", "ALL", "جميع أحكام الباب"));
+        addPresetChip("الأنعام 106–110 (الألف والراء والجلالة)", () ->
+                applyPreset(6, 106, 110, MushafDatabaseHelper.QUIZ_TOPIC_TAFKHEEM, "التفخيم والترقيق معاً", "ALL", "جميع أحكام الباب"));
     }
 
     private void addPresetChip(String label, Runnable action) {
@@ -374,6 +377,8 @@ public class AdvancedExtractorActivity extends AppCompatActivity {
                 || selectedRuleCode.startsWith("raa_");
         boolean isJalalahContext = MushafDatabaseHelper.QUIZ_TOPIC_JALALAH.equals(selectedCategoryCode)
                 || selectedRuleCode.startsWith("lafz_jalalah_");
+        boolean isAlifContext = MushafDatabaseHelper.QUIZ_TOPIC_ALIF.equals(selectedCategoryCode)
+                || selectedRuleCode.startsWith("alif_");
         boolean isTafkheemCombined = MushafDatabaseHelper.QUIZ_TOPIC_TAFKHEEM.equals(selectedCategoryCode)
                 && "ALL".equals(selectedRuleCode);
         boolean isMeemContext = MushafDatabaseHelper.QUIZ_TOPIC_MEEM.equals(selectedCategoryCode)
@@ -391,8 +396,11 @@ public class AdvancedExtractorActivity extends AppCompatActivity {
             options.add(new String[]{MushafDatabaseHelper.SUBTYPE_NOON_TWO_WORDS, "نون ساكنة (في كلمتين)"});
             options.add(new String[]{MushafDatabaseHelper.SUBTYPE_TANWEEN, "التنوين فقط"});
         } else if (isTafkheemCombined) {
-            tvSubTypeLabel.setText("تصفية سريعة لحالات الوقف والتفخيم والترقيق:");
-            options.add(new String[]{MushafDatabaseHelper.SUBTYPE_ALL, "الكل (الراء ولفظ الجلالة)"});
+            tvSubTypeLabel.setText("تصفية سريعة لحالات الألف والراء ولفظ الجلالة:");
+            options.add(new String[]{MushafDatabaseHelper.SUBTYPE_ALL, "الكل (الألف والراء ولفظ الجلالة)"});
+            options.add(new String[]{"alif_taf_istila", "ألف مفخمة (بعد استعلاء)"});
+            options.add(new String[]{"alif_taf_raa", "ألف مفخمة (بعد راء مفخمة)"});
+            options.add(new String[]{"alif_tar_istifal", "ألف مرققة (بعد استفال)"});
             options.add(new String[]{MushafDatabaseHelper.SUBTYPE_RAA_WAQF_ALL, "حالات الوقف على الراء (الكل)"});
             options.add(new String[]{"raa_wajhan_waqf", "ذات الوجهين وقفاً (مصر/القطر/يسر/ونذر)"});
             options.add(new String[]{"raa_taf_3", "تفخيم الراء وقفاً (ح3 بعد مد/ساكن)"});
@@ -423,6 +431,18 @@ public class AdvancedExtractorActivity extends AppCompatActivity {
             if (!"raa_tafkheem".equals(selectedRuleCode) && !"raa_tarqeeq".equals(selectedRuleCode)) {
                 options.add(new String[]{"raa_wajhan_wasl", "ذات الوجهين وصلاً (فِرْقٍ)"});
                 options.add(new String[]{"raa_wajhan_waqf", "ذات الوجهين وقفاً (مصر/القطر/يسر/ونذر)"});
+            }
+        } else if (isAlifContext) {
+            tvSubTypeLabel.setText("حالة الألف المدية (تفخيماً وترقيقاً):");
+            options.add(new String[]{MushafDatabaseHelper.SUBTYPE_ALL, "جميع حالات الألف المدية"});
+            if (!"alif_tarqeeq".equals(selectedRuleCode)) {
+                options.add(new String[]{"alif_taf_istila", "تفخيم (بعد حرف استعلاء)"});
+                options.add(new String[]{"alif_taf_raa", "تفخيم (بعد راء مفخمة)"});
+                options.add(new String[]{"alif_taf_iwad", "تفخيم وقفاً (مد عوض بعد مفخم)"});
+            }
+            if (!"alif_tafkheem".equals(selectedRuleCode)) {
+                options.add(new String[]{"alif_tar_istifal", "ترقيق (بعد حرف استفال)"});
+                options.add(new String[]{"alif_tar_iwad", "ترقيق وقفاً (مد عوض بعد مرقق)"});
             }
         } else if (isJalalahContext) {
             tvSubTypeLabel.setText("حالة لام لفظ الجلالة:");
@@ -776,7 +796,9 @@ public class AdvancedExtractorActivity extends AppCompatActivity {
         intent.putExtra(InfiniteQuizActivity.EXTRA_QUIZ_AYAH_FROM, selectedSurahId > 0 ? parseIntOrZero(etAyahFrom) : 0);
         intent.putExtra(InfiniteQuizActivity.EXTRA_QUIZ_AYAH_TO, selectedSurahId > 0 ? parseIntOrZero(etAyahTo) : 0);
         String topic = selectedCategoryCode;
-        if (MushafDatabaseHelper.QUIZ_TOPIC_RAA.equals(topic) || MushafDatabaseHelper.QUIZ_TOPIC_JALALAH.equals(topic)) {
+        if (MushafDatabaseHelper.QUIZ_TOPIC_RAA.equals(topic)
+                || MushafDatabaseHelper.QUIZ_TOPIC_JALALAH.equals(topic)
+                || MushafDatabaseHelper.QUIZ_TOPIC_ALIF.equals(topic)) {
             topic = MushafDatabaseHelper.QUIZ_TOPIC_TAFKHEEM;
         }
         intent.putExtra(InfiniteQuizActivity.EXTRA_QUIZ_TOPIC, topic);

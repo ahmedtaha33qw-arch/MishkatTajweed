@@ -256,6 +256,8 @@ public class UnitLessonsActivity extends AppCompatActivity {
         JSONObject practiceAction = lesson.optJSONObject("practice_action");
         if (practiceAction != null) {
             int surahId = practiceAction.optInt("surah_id", -1);
+            int ayahFrom = practiceAction.optInt("ayah_from", 0);
+            int ayahTo = practiceAction.optInt("ayah_to", 0);
             String ruleCode = practiceAction.optString("rule_code", "ALL");
             String label = practiceAction.optString("label", "تطبيق عملي في المصحف");
             if (surahId > 0) {
@@ -271,12 +273,21 @@ public class UnitLessonsActivity extends AppCompatActivity {
                 blp.topMargin = dp(12);
                 btnPractice.setLayoutParams(blp);
                 btnPractice.setOnClickListener(v -> {
-                    Intent intent = new Intent(this, MainActivity.class);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                    intent.putExtra(MainActivity.EXTRA_OPEN_EXTRACTOR_SURAH, surahId);
-                    intent.putExtra(MainActivity.EXTRA_OPEN_EXTRACTOR_RULE, ruleCode);
-                    startActivity(intent);
-                    finish();
+                    if (ayahFrom > 0 || ayahTo > 0) {
+                        Intent intent = new Intent(this, AdvancedExtractorActivity.class);
+                        intent.putExtra(AdvancedExtractorActivity.EXTRA_INIT_SURAH_ID, surahId);
+                        intent.putExtra(AdvancedExtractorActivity.EXTRA_INIT_AYAH_FROM, ayahFrom);
+                        intent.putExtra(AdvancedExtractorActivity.EXTRA_INIT_AYAH_TO, ayahTo);
+                        intent.putExtra(AdvancedExtractorActivity.EXTRA_INIT_RULE_CODE, ruleCode);
+                        startActivity(intent);
+                    } else {
+                        Intent intent = new Intent(this, MainActivity.class);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                        intent.putExtra(MainActivity.EXTRA_OPEN_EXTRACTOR_SURAH, surahId);
+                        intent.putExtra(MainActivity.EXTRA_OPEN_EXTRACTOR_RULE, ruleCode);
+                        startActivity(intent);
+                        finish();
+                    }
                 });
                 body.addView(btnPractice);
             }

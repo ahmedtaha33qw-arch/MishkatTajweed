@@ -17,13 +17,13 @@ import java.util.Set;
 public class MushafDatabaseHelper {
 
     private static final String DB_NAME = "quran_tajweed.db";
-    private static final int DB_SCHEMA_VERSION = 11;
+    private static final int DB_SCHEMA_VERSION = 12;
 
     public static final String FILTER_TAFKHEEM_GROUP = "TAFKHEEM_GROUP";
     public static final String FILTER_MADD_GROUP = "MADD_GROUP";
     public static final String FILTER_QALQALAH_GROUP = "QALQALAH_GROUP";
     private static final String TAFKHEEM_SQL_IN =
-            "('lafz_jalalah_tafkheem','lafz_jalalah_tarqeeq','raa_tafkheem','raa_tarqeeq','raa_wajhan')";
+            "('alif_tafkheem','alif_tarqeeq','lafz_jalalah_tafkheem','lafz_jalalah_tarqeeq','raa_tafkheem','raa_tarqeeq','raa_wajhan')";
     private static final String MADD_SQL_IN =
             "('madd_lazim','madd_muttasil','madd_munfasil','madd_silah_kubra','madd_arid','madd_leen','madd_silah_sughra','madd_badal','madd_iwad','madd_tabii')";
     private static final String QALQALAH_SQL_IN =
@@ -37,6 +37,7 @@ public class MushafDatabaseHelper {
     public static final String QUIZ_TOPIC_TAFKHEEM = "TAFKHEEM";
     public static final String QUIZ_TOPIC_RAA = "RAA";
     public static final String QUIZ_TOPIC_JALALAH = "JALALAH";
+    public static final String QUIZ_TOPIC_ALIF = "ALIF";
     public static final String QUIZ_TOPIC_QALQALAH = "QALQALAH";
     public static final String QUIZ_TOPIC_QALQALAH_GHUNNAH = "QALQALAH_GHUNNAH";
 
@@ -97,7 +98,9 @@ public class MushafDatabaseHelper {
     }
 
     public static boolean isTafkheemRuleCode(String code) {
-        return "lafz_jalalah_tafkheem".equals(code)
+        return "alif_tafkheem".equals(code)
+                || "alif_tarqeeq".equals(code)
+                || "lafz_jalalah_tafkheem".equals(code)
                 || "lafz_jalalah_tarqeeq".equals(code)
                 || "raa_tafkheem".equals(code)
                 || "raa_tarqeeq".equals(code)
@@ -140,8 +143,11 @@ public class MushafDatabaseHelper {
         if (QUIZ_TOPIC_JALALAH.equals(topic)) {
             return Arrays.asList("lafz_jalalah_tafkheem", "lafz_jalalah_tarqeeq");
         }
+        if (QUIZ_TOPIC_ALIF.equals(topic)) {
+            return Arrays.asList("alif_tafkheem", "alif_tarqeeq");
+        }
         if (QUIZ_TOPIC_TAFKHEEM.equals(topic)) {
-            return Arrays.asList("lafz_jalalah_tafkheem", "lafz_jalalah_tarqeeq", "raa_tafkheem", "raa_tarqeeq", "raa_wajhan");
+            return Arrays.asList("alif_tafkheem", "alif_tarqeeq", "lafz_jalalah_tafkheem", "lafz_jalalah_tarqeeq", "raa_tafkheem", "raa_tarqeeq", "raa_wajhan");
         }
         if (QUIZ_TOPIC_QALQALAH.equals(topic)) {
             return Arrays.asList("qalqalah_sughra", "qalqalah_kubra");
@@ -155,7 +161,7 @@ public class MushafDatabaseHelper {
                 "madd_lazim", "madd_muttasil", "madd_munfasil", "madd_silah_kubra",
                 "madd_arid", "madd_leen", "madd_silah_sughra", "madd_badal", "madd_iwad", "madd_tabii",
                 "qalqalah_sughra", "qalqalah_kubra", "ghunnah",
-                "lafz_jalalah_tafkheem", "lafz_jalalah_tarqeeq", "raa_tafkheem", "raa_tarqeeq", "raa_wajhan"
+                "alif_tafkheem", "alif_tarqeeq", "lafz_jalalah_tafkheem", "lafz_jalalah_tarqeeq", "raa_tafkheem", "raa_tarqeeq", "raa_wajhan"
         );
     }
 

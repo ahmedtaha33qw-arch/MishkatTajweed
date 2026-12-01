@@ -117,10 +117,10 @@ public class PickerBottomSheetHelper {
 
         PickerEntry tafkheemGroup = new PickerEntry();
         tafkheemGroup.id = MushafDatabaseHelper.FILTER_TAFKHEEM_GROUP;
-        tafkheemGroup.title = "التفخيم والترقيق (الراء ولفظ الجلالة)";
-        tafkheemGroup.subtitle = "حالات الراء التسع وذات الوجهين ولام لفظ الجلالة";
+        tafkheemGroup.title = "التفخيم والترقيق (الألف والراء والجلالة)";
+        tafkheemGroup.subtitle = "الألف المدية، حالات الراء التسع وذات الوجهين، ولام لفظ الجلالة";
         tafkheemGroup.dotColorHex = "#7C2D12";
-        tafkheemGroup.searchable = CurriculumRepository.normalizeArabicForSearch("التفخيم والترقيق الراء لفظ الجلالة");
+        tafkheemGroup.searchable = CurriculumRepository.normalizeArabicForSearch("التفخيم والترقيق الالف الراء لفظ الجلالة");
         tafkheemGroup.selected = MushafDatabaseHelper.FILTER_TAFKHEEM_GROUP.equals(selectedRuleCode);
         entries.add(tafkheemGroup);
 
@@ -156,7 +156,7 @@ public class PickerBottomSheetHelper {
                 {MushafDatabaseHelper.QUIZ_TOPIC_NOON, "أحكام النون الساكنة والتنوين", "الإظهار، الإدغام، الإقلاب، الإخفاء، المطلق", "#16A34A"},
                 {MushafDatabaseHelper.QUIZ_TOPIC_MEEM, "أحكام الميم الساكنة", "الإدغام الشفوي، الإخفاء الشفوي، الإظهار الشفوي", "#0E7490"},
                 {MushafDatabaseHelper.QUIZ_TOPIC_MADD, "أحكام المدود", "اللازم، المتصل، المنفصل، الصلة الكبرى/الصغرى، العارض، اللين، البدل، العوض، الطبيعي", "#DC2626"},
-                {MushafDatabaseHelper.QUIZ_TOPIC_TAFKHEEM, "التفخيم والترقيق (الراء ولفظ الجلالة)", "حالات الراء التسع، ذات الوجهين، ولام لفظ الجلالة", "#7C2D12"},
+                {MushafDatabaseHelper.QUIZ_TOPIC_TAFKHEEM, "التفخيم والترقيق (الألف والراء والجلالة)", "الألف المدية، حالات الراء التسع وذات الوجهين، ولام لفظ الجلالة", "#7C2D12"},
                 {MushafDatabaseHelper.QUIZ_TOPIC_QALQALAH, "القلقلة (صغرى وكبرى)", "تمييز القلقلة الصغرى من القلقلة الكبرى والكبرى المشددة", "#1D4ED8"},
                 {MushafDatabaseHelper.QUIZ_TOPIC_QALQALAH_GHUNNAH, "القلقلة والغنة والإدغام", "القلقلة الصغرى والكبرى، الغنة المشددة، المتجانسين، المتقاربين", "#0EA5E9"}
         };
@@ -194,8 +194,9 @@ public class PickerBottomSheetHelper {
                 {MushafDatabaseHelper.QUIZ_TOPIC_MEEM, "أحكام الميم الساكنة", "الإدغام الشفوي، الإخفاء الشفوي، الإظهار (وأشد إظهاراً)", "#0E7490"},
                 {MushafDatabaseHelper.QUIZ_TOPIC_MADD, "أحكام المدود", "اللازم، المتصل، المنفصل، الصلة الكبرى/الصغرى، العارض، اللين، البدل، العوض، الطبيعي", "#DC2626"},
                 {MushafDatabaseHelper.QUIZ_TOPIC_RAA, "أحكام الراء (الحالات التسع وذات الوجهين)", "التفخيم (5 حالات)، الترقيق (4 حالات + الإمالة)، ذات الوجهين", "#7C2D12"},
+                {MushafDatabaseHelper.QUIZ_TOPIC_ALIF, "الألف المدية (تفخيماً وترقيقاً)", "تتبع ما قبلها: تفخيم بعد الاستعلاء والراء المفخمة، وترقيق بعد الاستفال", "#9A3412"},
                 {MushafDatabaseHelper.QUIZ_TOPIC_JALALAH, "لام لفظ الجلالة (الله / اللهم)", "التفخيم (بعد فتح/ضم/ابتداء) والترقيق (بعد كسر/تنوين/لله)", "#1E3A8A"},
-                {MushafDatabaseHelper.QUIZ_TOPIC_TAFKHEEM, "التفخيم والترقيق معاً (الراء ولفظ الجلالة)", "جمع أحكام الراء ولام لفظ الجلالة في جدول واحد", "#7E22CE"},
+                {MushafDatabaseHelper.QUIZ_TOPIC_TAFKHEEM, "التفخيم والترقيق معاً (الألف والراء والجلالة)", "جمع أحكام الألف المدية والراء ولام لفظ الجلالة في جدول واحد", "#7E22CE"},
                 {MushafDatabaseHelper.QUIZ_TOPIC_QALQALAH, "أحكام القلقلة (صغرى وكبرى ومشددة)", "تصفية دقيقة لمراتب القلقلة: وسط الكلمة، وصلاً، رأس آية، وقف، ومشددة (أكبر)", "#1D4ED8"},
                 {MushafDatabaseHelper.QUIZ_TOPIC_QALQALAH_GHUNNAH, "القلقلة والغنة والإدغام", "القلقلة الصغرى والكبرى، الغنة المشددة، المتجانسين، المتقاربين", "#0EA5E9"}
         };

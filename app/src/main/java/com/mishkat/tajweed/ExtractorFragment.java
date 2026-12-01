@@ -142,7 +142,7 @@ public class ExtractorFragment extends Fragment {
                 }
                 if (MushafDatabaseHelper.FILTER_TAFKHEEM_GROUP.equals(initRuleCode)) {
                     selectedRuleCode = MushafDatabaseHelper.FILTER_TAFKHEEM_GROUP;
-                    selectedRuleLabel = "التفخيم والترقيق (الراء ولفظ الجلالة)";
+                    selectedRuleLabel = "التفخيم والترقيق (الألف والراء والجلالة)";
                 } else if (MushafDatabaseHelper.FILTER_MADD_GROUP.equals(initRuleCode)) {
                     selectedRuleCode = MushafDatabaseHelper.FILTER_MADD_GROUP;
                     selectedRuleLabel = "أحكام المدود (الكل)";
@@ -181,7 +181,7 @@ public class ExtractorFragment extends Fragment {
         }
         if (MushafDatabaseHelper.FILTER_TAFKHEEM_GROUP.equals(ruleCode)) {
             selectedRuleCode = MushafDatabaseHelper.FILTER_TAFKHEEM_GROUP;
-            selectedRuleLabel = "التفخيم والترقيق (الراء ولفظ الجلالة)";
+            selectedRuleLabel = "التفخيم والترقيق (الألف والراء والجلالة)";
         } else if (MushafDatabaseHelper.FILTER_MADD_GROUP.equals(ruleCode)) {
             selectedRuleCode = MushafDatabaseHelper.FILTER_MADD_GROUP;
             selectedRuleLabel = "أحكام المدود (الكل)";
