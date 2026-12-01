@@ -53,6 +53,7 @@ public class UnitLessonsActivity extends AppCompatActivity {
         toolbar.setTitle(unit.optString("title"));
 
         LinearLayout container = findViewById(R.id.lessonsContainer);
+        container.addView(buildMindMapShortcutCard(unitIndex));
         JSONArray lessons = unit.optJSONArray("lessons");
         if (lessons != null) {
             for (int i = 0; i < lessons.length(); i++) {
@@ -69,6 +70,67 @@ public class UnitLessonsActivity extends AppCompatActivity {
             intent.putExtra("unit_index", unitIndex);
             startActivity(intent);
         });
+    }
+
+    private View buildMindMapShortcutCard(int uIndex) {
+        final int targetTab;
+        final String mapSubtitle;
+        if (uIndex == 1) {
+            targetTab = MindMapsActivity.TAB_NOON;
+            mapSubtitle = "تشجير بصري كامل لأحكام النون الساكنة والتنوين (ص 31) + بطاقات اختبار";
+        } else if (uIndex == 2) {
+            targetTab = MindMapsActivity.TAB_MEEM;
+            mapSubtitle = "تشجير بصري لأحكام الميم الساكنة (ص 33) + بطاقات اختبار";
+        } else if (uIndex == 3) {
+            targetTab = MindMapsActivity.TAB_MADD;
+            mapSubtitle = "تشجير بصري للمدود العشرة واللازم والملحقات (ص 46) + بطاقات اختبار";
+        } else if (uIndex == 4) {
+            targetTab = MindMapsActivity.TAB_TAFKHEEM;
+            mapSubtitle = "تشجير بصري للألف المدية ولفظ الجلالة وحالات الراء التسع + بطاقات اختبار";
+        } else {
+            targetTab = MindMapsActivity.TAB_FLASHCARDS;
+            mapSubtitle = "20 بطاقة مراجعة سريعة (سؤال وجواب) لأهم مسائل ومستثنيات المقرر";
+        }
+
+        MaterialCardView card = new MaterialCardView(this);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(12);
+        card.setLayoutParams(lp);
+        card.setRadius(dp(14));
+        card.setCardElevation(dp(2));
+        card.setCardBackgroundColor(ContextCompat.getColor(this, R.color.primary_light));
+        card.setStrokeWidth(dp(1));
+        card.setStrokeColor(ContextCompat.getColor(this, R.color.primary));
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setPadding(dp(14), dp(12), dp(14), dp(12));
+        card.addView(row);
+
+        TextView tvTitle = new TextView(this);
+        tvTitle.setText("الخريطة الذهنية والمراجعة السريعة لهذه الوحدة");
+        tvTitle.setTextSize(14.5f);
+        tvTitle.setTypeface(null, Typeface.BOLD);
+        tvTitle.setTextColor(ContextCompat.getColor(this, R.color.text_accent_primary));
+        row.addView(tvTitle);
+
+        TextView tvSub = new TextView(this);
+        tvSub.setText(mapSubtitle);
+        tvSub.setTextSize(12.2f);
+        tvSub.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = dp(3);
+        tvSub.setLayoutParams(slp);
+        row.addView(tvSub);
+
+        card.setOnClickListener(v -> {
+            Intent intent = new Intent(this, MindMapsActivity.class);
+            intent.putExtra(MindMapsActivity.EXTRA_INITIAL_TAB, targetTab);
+            startActivity(intent);
+        });
+        return card;
     }
 
     private View buildLessonCard(JSONObject lesson) {

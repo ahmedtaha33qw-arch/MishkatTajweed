@@ -17,7 +17,7 @@ import java.util.Set;
 public class MushafDatabaseHelper {
 
     private static final String DB_NAME = "quran_tajweed.db";
-    private static final int DB_SCHEMA_VERSION = 12;
+    private static final int DB_SCHEMA_VERSION = 13;
 
     public static final String FILTER_TAFKHEEM_GROUP = "TAFKHEEM_GROUP";
     public static final String FILTER_MADD_GROUP = "MADD_GROUP";
@@ -217,6 +217,16 @@ public class MushafDatabaseHelper {
         public String targetLetters;
         public String explanation;
         public String ayahText;
+    }
+
+    public static class IrabItem {
+        public int surahId;
+        public String surahName;
+        public int ayahNumber;
+        public int page;
+        public int juz;
+        public String textUthmani;
+        public String irabText;
     }
 
     public static class QuizQuestionBundle {
@@ -487,6 +497,117 @@ public class MushafDatabaseHelper {
                 item.textHtml = c.getString(8);
                 list.add(item);
             }
+        }
+        return list;
+    }
+
+    public IrabItem getIrabForAyah(int surahId, int ayahNumber) {
+        if (!ensureReady()) return null;
+        String sql = "SELECT a.surah_id, s.name_ar, a.ayah_number, a.page, a.juz, a.text_uthmani, COALESCE(i.irab_text, '') " +
+                     "FROM ayahs a JOIN surahs s ON s.id = a.surah_id " +
+                     "LEFT JOIN ayah_irab i ON i.surah_id = a.surah_id AND i.ayah_number = a.ayah_number " +
+                     "WHERE a.surah_id = ? AND a.ayah_number = ? LIMIT 1";
+        try (Cursor c = db.rawQuery(sql, new String[]{String.valueOf(surahId), String.valueOf(ayahNumber)})) {
+            if (c.moveToFirst()) {
+                IrabItem item = new IrabItem();
+                item.surahId = c.getInt(0);
+                item.surahName = c.getString(1);
+                item.ayahNumber = c.getInt(2);
+                item.page = c.getInt(3);
+                item.juz = c.getInt(4);
+                item.textUthmani = c.getString(5);
+                item.irabText = c.getString(6);
+                return item;
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
+    }
+
+    public List<IrabItem> getIrabForSurah(int surahId, int ayahFrom, int ayahTo) {
+        List<IrabItem> list = new ArrayList<>();
+        if (!ensureReady()) return list;
+        StringBuilder sql = new StringBuilder();
+        List<String> args = new ArrayList<>();
+        sql.append("SELECT a.surah_id, s.name_ar, a.ayah_number, a.page, a.juz, a.text_uthmani, COALESCE(i.irab_text, '') ")
+           .append("FROM ayahs a JOIN surahs s ON s.id = a.surah_id ")
+           .append("LEFT JOIN ayah_irab i ON i.surah_id = a.surah_id AND i.ayah_number = a.ayah_number ")
+           .append("WHERE a.surah_id = ? ");
+        args.add(String.valueOf(surahId));
+        if (ayahFrom > 0) {
+            sql.append("AND a.ayah_number >= ? ");
+            args.add(String.valueOf(ayahFrom));
+        }
+        if (ayahTo > 0) {
+            sql.append("AND a.ayah_number <= ? ");
+            args.add(String.valueOf(ayahTo));
+        }
+        sql.append("ORDER BY a.ayah_number ASC");
+        try (Cursor c = db.rawQuery(sql.toString(), args.toArray(new String[0]))) {
+            while (c.moveToNext()) {
+                IrabItem item = new IrabItem();
+                item.surahId = c.getInt(0);
+                item.surahName = c.getString(1);
+                item.ayahNumber = c.getInt(2);
+                item.page = c.getInt(3);
+                item.juz = c.getInt(4);
+                item.textUthmani = c.getString(5);
+                item.irabText = c.getString(6);
+                list.add(item);
+            }
+        } catch (Exception ignored) {
+        }
+        return list;
+    }
+
+    public int countSearchIrab(String normalizedQuery, int surahId) {
+        if (!ensureReady() || normalizedQuery == null || normalizedQuery.isEmpty()) return 0;
+        String likeArg = "%" + normalizedQuery + "%";
+        StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM ayah_irab i WHERE i.irab_plain LIKE ? ");
+        List<String> args = new ArrayList<>();
+        args.add(likeArg);
+        if (surahId > 0) {
+            sql.append("AND i.surah_id = ? ");
+            args.add(String.valueOf(surahId));
+        }
+        try (Cursor c = db.rawQuery(sql.toString(), args.toArray(new String[0]))) {
+            if (c.moveToFirst()) return c.getInt(0);
+        } catch (Exception ignored) {
+        }
+        return 0;
+    }
+
+    public List<IrabItem> searchIrab(String normalizedQuery, int surahId, int limit) {
+        List<IrabItem> list = new ArrayList<>();
+        if (!ensureReady() || normalizedQuery == null || normalizedQuery.isEmpty()) return list;
+        String likeArg = "%" + normalizedQuery + "%";
+        StringBuilder sql = new StringBuilder();
+        List<String> args = new ArrayList<>();
+        sql.append("SELECT a.surah_id, s.name_ar, a.ayah_number, a.page, a.juz, a.text_uthmani, i.irab_text ")
+           .append("FROM ayah_irab i ")
+           .append("JOIN ayahs a ON a.surah_id = i.surah_id AND a.ayah_number = i.ayah_number ")
+           .append("JOIN surahs s ON s.id = a.surah_id ")
+           .append("WHERE i.irab_plain LIKE ? ");
+        args.add(likeArg);
+        if (surahId > 0) {
+            sql.append("AND i.surah_id = ? ");
+            args.add(String.valueOf(surahId));
+        }
+        sql.append("ORDER BY a.id ASC LIMIT ?");
+        args.add(String.valueOf(limit));
+        try (Cursor c = db.rawQuery(sql.toString(), args.toArray(new String[0]))) {
+            while (c.moveToNext()) {
+                IrabItem item = new IrabItem();
+                item.surahId = c.getInt(0);
+                item.surahName = c.getString(1);
+                item.ayahNumber = c.getInt(2);
+                item.page = c.getInt(3);
+                item.juz = c.getInt(4);
+                item.textUthmani = c.getString(5);
+                item.irabText = c.getString(6);
+                list.add(item);
+            }
+        } catch (Exception ignored) {
         }
         return list;
     }

@@ -32,6 +32,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -771,6 +772,23 @@ public class MushafFragment extends Fragment {
             dialog.dismiss();
             setFullScreenMode(true);
         });
+        View btnIrabTool = v.findViewById(R.id.btnToolQuranIrab);
+        if (btnIrabTool != null) {
+            btnIrabTool.setOnClickListener(x -> {
+                dialog.dismiss();
+                Intent intent = new Intent(requireContext(), QuranIrabActivity.class);
+                intent.putExtra(QuranIrabActivity.EXTRA_SURAH_ID, currentSurahId);
+                intent.putExtra(QuranIrabActivity.EXTRA_AYAH_NUMBER, 1);
+                startActivity(intent);
+            });
+        }
+        View btnMindMapsTool = v.findViewById(R.id.btnToolMindMaps);
+        if (btnMindMapsTool != null) {
+            btnMindMapsTool.setOnClickListener(x -> {
+                dialog.dismiss();
+                startActivity(new Intent(requireContext(), MindMapsActivity.class));
+            });
+        }
         v.findViewById(R.id.btnToolExtractPage).setOnClickListener(x -> {
             dialog.dismiss();
             Intent intent = new Intent(requireContext(), AdvancedExtractorActivity.class);
@@ -823,7 +841,8 @@ public class MushafFragment extends Fragment {
             showAddBookmarkSheet(ayah.page, ayah.surahId, ayah.ayahNumber, ayah.surahName, null);
         });
 
-        v.findViewById(R.id.btnAyahExtractRules).setOnClickListener(x -> {
+        View btnExtractRules = v.findViewById(R.id.btnAyahExtractRules);
+        btnExtractRules.setOnClickListener(x -> {
             dialog.dismiss();
             Intent intent = new Intent(requireContext(), AdvancedExtractorActivity.class);
             intent.putExtra(AdvancedExtractorActivity.EXTRA_INIT_SURAH_ID, ayah.surahId);
@@ -832,8 +851,160 @@ public class MushafFragment extends Fragment {
             startActivity(intent);
         });
 
+        // Dynamically add inline Al-Irab Al-Muyassar button inside Ayah Actions sheet
+        if (btnExtractRules.getParent() instanceof LinearLayout) {
+            LinearLayout parentBox = (LinearLayout) btnExtractRules.getParent();
+            float density = getResources().getDisplayMetrics().density;
+            MaterialButton btnAyahIrab = new MaterialButton(requireContext());
+            btnAyahIrab.setText("إعراب هذه الآية (الإعراب الميسّر)");
+            btnAyahIrab.setTextSize(13.5f);
+            btnAyahIrab.setTypeface(null, Typeface.BOLD);
+            btnAyahIrab.setCornerRadius(Math.round(12 * density));
+            btnAyahIrab.setIconResource(R.drawable.ic_irab_book);
+            btnAyahIrab.setIconGravity(MaterialButton.ICON_GRAVITY_TEXT_START);
+            btnAyahIrab.setIconPadding(Math.round(8 * density));
+            btnAyahIrab.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.primary_light)));
+            btnAyahIrab.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_accent_primary));
+            btnAyahIrab.setIconTint(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.text_accent_primary)));
+            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, Math.round(46 * density));
+            ilp.topMargin = Math.round(8 * density);
+            btnAyahIrab.setLayoutParams(ilp);
+            btnAyahIrab.setOnClickListener(x -> {
+                dialog.dismiss();
+                showAyahIrabSheet(ayah);
+            });
+            int idxExtract = parentBox.indexOfChild(btnExtractRules);
+            parentBox.addView(btnAyahIrab, idxExtract >= 0 ? idxExtract + 1 : parentBox.getChildCount());
+            CurriculumRepository.applyUiFontRecursively(requireContext(), btnAyahIrab);
+        }
+
         dialog.setContentView(v);
         dialog.show();
+    }
+
+    // Inline Al-Irab Al-Muyassar BottomSheet directly over the Mushaf
+    private void showAyahIrabSheet(MushafDatabaseHelper.AyahItem ayah) {
+        if (!isAdded()) return;
+        Context ctx = requireContext();
+        float d = getResources().getDisplayMetrics().density;
+        int pad = Math.round(16 * d);
+
+        BottomSheetDialog dialog = new BottomSheetDialog(ctx);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(ctx);
+        scroll.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        scroll.setBackgroundColor(ContextCompat.getColor(ctx, R.color.card_surface));
+
+        LinearLayout box = new LinearLayout(ctx);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(pad, Math.round(12 * d), pad, Math.round(20 * d));
+        scroll.addView(box);
+
+        View handle = new View(ctx);
+        handle.setBackgroundColor(ContextCompat.getColor(ctx, R.color.divider));
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(Math.round(42 * d), Math.round(4 * d));
+        hlp.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+        hlp.bottomMargin = Math.round(12 * d);
+        handle.setLayoutParams(hlp);
+        box.addView(handle);
+
+        TextView tvTitle = new TextView(ctx);
+        tvTitle.setText("الإعراب الميسّر • " + ayah.surahName + " (الآية " + ayah.ayahNumber + ")");
+        tvTitle.setTextSize(15.5f);
+        tvTitle.setTypeface(null, Typeface.BOLD);
+        tvTitle.setTextColor(ContextCompat.getColor(ctx, R.color.primary));
+        box.addView(tvTitle);
+
+        TextView tvAyah = new TextView(ctx);
+        tvAyah.setText("﴿ " + ayah.textUthmani + " ﴾");
+        tvAyah.setTextSize(19.5f);
+        tvAyah.setLineSpacing(Math.round(4 * d), 1.35f);
+        tvAyah.setTextColor(ContextCompat.getColor(ctx, R.color.text_primary));
+        tvAyah.setBackgroundResource(R.drawable.bg_example_box);
+        tvAyah.setPadding(Math.round(12 * d), Math.round(10 * d), Math.round(12 * d), Math.round(10 * d));
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        alp.topMargin = Math.round(10 * d);
+        tvAyah.setLayoutParams(alp);
+        box.addView(tvAyah);
+
+        TextView tvBody = new TextView(ctx);
+        tvBody.setText("جاري تحميل الإعراب الميسّر...");
+        tvBody.setTextSize(15f);
+        tvBody.setLineSpacing(Math.round(4 * d), 1.45f);
+        tvBody.setTextColor(ContextCompat.getColor(ctx, R.color.text_primary));
+        tvBody.setTextIsSelectable(true);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        blp.topMargin = Math.round(12 * d);
+        tvBody.setLayoutParams(blp);
+        box.addView(tvBody);
+
+        LinearLayout btnRow = new LinearLayout(ctx);
+        btnRow.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rlp.topMargin = Math.round(14 * d);
+        btnRow.setLayoutParams(rlp);
+        box.addView(btnRow);
+
+        MaterialButton btnCopy = new MaterialButton(ctx);
+        btnCopy.setText("نسخ الإعراب");
+        btnCopy.setTextSize(12.5f);
+        btnCopy.setTypeface(null, Typeface.BOLD);
+        btnCopy.setCornerRadius(Math.round(10 * d));
+        btnCopy.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.primary_light)));
+        btnCopy.setTextColor(ContextCompat.getColor(ctx, R.color.text_accent_primary));
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, Math.round(42 * d), 1f);
+        clp.setMarginEnd(Math.round(6 * d));
+        btnCopy.setLayoutParams(clp);
+        btnRow.addView(btnCopy);
+
+        MaterialButton btnFull = new MaterialButton(ctx);
+        btnFull.setText("فتح في قسم الإعراب");
+        btnFull.setTextSize(12.5f);
+        btnFull.setTypeface(null, Typeface.BOLD);
+        btnFull.setCornerRadius(Math.round(10 * d));
+        btnFull.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.primary)));
+        btnFull.setTextColor(Color.WHITE);
+        btnFull.setLayoutParams(new LinearLayout.LayoutParams(0, Math.round(42 * d), 1.2f));
+        btnRow.addView(btnFull);
+
+        final String[] loadedIrabHolder = {""};
+        btnCopy.setOnClickListener(x -> {
+            String payload = "﴿ " + ayah.textUthmani + " ﴾\n[" + ayah.surahName + ": " + ayah.ayahNumber
+                    + "]\n\nالإعراب الميسّر:\n" + loadedIrabHolder[0];
+            ClipboardManager cm = (ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null) {
+                cm.setPrimaryClip(ClipData.newPlainText("ayah_irab", payload));
+                Toast.makeText(ctx, "تم نسخ الآية وإعرابها بنجاح.", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        btnFull.setOnClickListener(x -> {
+            dialog.dismiss();
+            Intent intent = new Intent(ctx, QuranIrabActivity.class);
+            intent.putExtra(QuranIrabActivity.EXTRA_SURAH_ID, ayah.surahId);
+            intent.putExtra(QuranIrabActivity.EXTRA_AYAH_NUMBER, ayah.ayahNumber);
+            startActivity(intent);
+        });
+
+        CurriculumRepository.applyUiFontRecursively(ctx, scroll);
+        Typeface qFont = CurriculumRepository.getQuranTypeface(ctx);
+        if (qFont != null) tvAyah.setTypeface(qFont);
+
+        dialog.setContentView(scroll);
+        dialog.show();
+
+        executor.execute(() -> {
+            MushafDatabaseHelper.IrabItem irab = dbHelper.getIrabForAyah(ayah.surahId, ayah.ayahNumber);
+            String txt = (irab != null && irab.irabText != null) ? irab.irabText : "";
+            loadedIrabHolder[0] = txt;
+            if (isAdded()) {
+                requireActivity().runOnUiThread(() ->
+                        tvBody.setText(QuranIrabActivity.formatIrabSpannable(ctx, txt, null)));
+            }
+        });
     }
 
     // Searchable Surah (114) & Juz (30) Index BottomSheet

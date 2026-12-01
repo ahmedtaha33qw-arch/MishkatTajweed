@@ -2,6 +2,7 @@ package com.mishkat.tajweed;
 
 import android.annotation.SuppressLint;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -14,10 +15,12 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.EditText;
 import android.widget.HorizontalScrollView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -88,6 +91,59 @@ public class ExtractorFragment extends Fragment {
             intent.putExtra(AdvancedExtractorActivity.EXTRA_INIT_RULE_CODE, selectedRuleCode);
             startActivity(intent);
         });
+
+        // Quick-access strip for Quran Irab & Mind Maps right below btnOpenAdvanced
+        if (btnOpenAdvanced != null && btnOpenAdvanced.getParent() instanceof LinearLayout) {
+            LinearLayout parent = (LinearLayout) btnOpenAdvanced.getParent();
+            float d = getResources().getDisplayMetrics().density;
+            LinearLayout quickRow = new LinearLayout(requireContext());
+            quickRow.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            rowLp.topMargin = Math.round(6 * d);
+            rowLp.bottomMargin = Math.round(6 * d);
+            quickRow.setLayoutParams(rowLp);
+
+            MaterialButton btnQuickIrab = new MaterialButton(requireContext());
+            btnQuickIrab.setText("إعراب القرآن");
+            btnQuickIrab.setTextSize(12.5f);
+            btnQuickIrab.setTypeface(null, Typeface.BOLD);
+            btnQuickIrab.setCornerRadius(Math.round(10 * d));
+            btnQuickIrab.setIconResource(R.drawable.ic_irab_book);
+            btnQuickIrab.setIconGravity(MaterialButton.ICON_GRAVITY_TEXT_START);
+            btnQuickIrab.setIconPadding(Math.round(6 * d));
+            btnQuickIrab.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.primary_light)));
+            btnQuickIrab.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_accent_primary));
+            btnQuickIrab.setIconTint(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.text_accent_primary)));
+            LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(0, Math.round(42 * d), 1f);
+            lp1.setMarginEnd(Math.round(6 * d));
+            btnQuickIrab.setLayoutParams(lp1);
+            btnQuickIrab.setOnClickListener(v -> {
+                Intent intent = new Intent(requireContext(), QuranIrabActivity.class);
+                intent.putExtra(QuranIrabActivity.EXTRA_SURAH_ID, selectedSurahId > 0 ? selectedSurahId : 1);
+                intent.putExtra(QuranIrabActivity.EXTRA_AYAH_NUMBER, 1);
+                startActivity(intent);
+            });
+
+            MaterialButton btnQuickMaps = new MaterialButton(requireContext());
+            btnQuickMaps.setText("الخرائط الذهنية");
+            btnQuickMaps.setTextSize(12.5f);
+            btnQuickMaps.setTypeface(null, Typeface.BOLD);
+            btnQuickMaps.setCornerRadius(Math.round(10 * d));
+            btnQuickMaps.setIconResource(R.drawable.ic_mind_map);
+            btnQuickMaps.setIconGravity(MaterialButton.ICON_GRAVITY_TEXT_START);
+            btnQuickMaps.setIconPadding(Math.round(6 * d));
+            btnQuickMaps.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.primary_light)));
+            btnQuickMaps.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_accent_primary));
+            btnQuickMaps.setIconTint(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.text_accent_primary)));
+            btnQuickMaps.setLayoutParams(new LinearLayout.LayoutParams(0, Math.round(42 * d), 1f));
+            btnQuickMaps.setOnClickListener(v -> startActivity(new Intent(requireContext(), MindMapsActivity.class)));
+
+            quickRow.addView(btnQuickIrab);
+            quickRow.addView(btnQuickMaps);
+            int idxAdv = parent.indexOfChild(btnOpenAdvanced);
+            parent.addView(quickRow, idxAdv >= 0 ? idxAdv + 1 : 0);
+        }
 
         View.OnClickListener ntListener = v -> {
             if (v == chipNtNoonAll) selectedSubType = MushafDatabaseHelper.SUBTYPE_NOON_ALL;
