@@ -92,6 +92,36 @@
         app:iconPadding="12dp" />
 
     <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnToolQuranIrab"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="8dp"
+        android:gravity="start|center_vertical"
+        android:text="إعراب القرآن الكريم (الإعراب الميسّر)"
+        android:textSize="13.5sp"
+        android:textStyle="bold"
+        app:cornerRadius="12dp"
+        app:icon="@drawable/ic_irab_book"
+        app:iconGravity="start"
+        app:iconPadding="12dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnToolMindMaps"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="8dp"
+        android:gravity="start|center_vertical"
+        android:text="الخرائط الذهنية والمراجعة السريعة"
+        android:textSize="13.5sp"
+        android:textStyle="bold"
+        app:cornerRadius="12dp"
+        app:icon="@drawable/ic_mind_map"
+        app:iconGravity="start"
+        app:iconPadding="12dp" />
+
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/btnToolExtractPage"
         android:layout_width="match_parent"
         android:layout_height="46dp"
