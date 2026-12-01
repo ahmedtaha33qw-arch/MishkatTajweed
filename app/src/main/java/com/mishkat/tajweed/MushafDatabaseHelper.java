@@ -17,7 +17,7 @@ import java.util.Set;
 public class MushafDatabaseHelper {
 
     private static final String DB_NAME = "quran_tajweed.db";
-    private static final int DB_SCHEMA_VERSION = 10;
+    private static final int DB_SCHEMA_VERSION = 11;
 
     public static final String FILTER_TAFKHEEM_GROUP = "TAFKHEEM_GROUP";
     public static final String FILTER_MADD_GROUP = "MADD_GROUP";
