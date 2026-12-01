@@ -374,6 +374,8 @@ public class AdvancedExtractorActivity extends AppCompatActivity {
                 || selectedRuleCode.startsWith("raa_");
         boolean isJalalahContext = MushafDatabaseHelper.QUIZ_TOPIC_JALALAH.equals(selectedCategoryCode)
                 || selectedRuleCode.startsWith("lafz_jalalah_");
+        boolean isTafkheemCombined = MushafDatabaseHelper.QUIZ_TOPIC_TAFKHEEM.equals(selectedCategoryCode)
+                && "ALL".equals(selectedRuleCode);
         boolean isMeemContext = MushafDatabaseHelper.QUIZ_TOPIC_MEEM.equals(selectedCategoryCode)
                 || "izhar_shafawi".equals(selectedRuleCode);
         boolean isMaddContext = MushafDatabaseHelper.QUIZ_TOPIC_MADD.equals(selectedCategoryCode)
@@ -388,12 +390,24 @@ public class AdvancedExtractorActivity extends AppCompatActivity {
             options.add(new String[]{MushafDatabaseHelper.SUBTYPE_NOON_WORD, "نون ساكنة (في كلمة)"});
             options.add(new String[]{MushafDatabaseHelper.SUBTYPE_NOON_TWO_WORDS, "نون ساكنة (في كلمتين)"});
             options.add(new String[]{MushafDatabaseHelper.SUBTYPE_TANWEEN, "التنوين فقط"});
+        } else if (isTafkheemCombined) {
+            tvSubTypeLabel.setText("تصفية سريعة لحالات الوقف والتفخيم والترقيق:");
+            options.add(new String[]{MushafDatabaseHelper.SUBTYPE_ALL, "الكل (الراء ولفظ الجلالة)"});
+            options.add(new String[]{MushafDatabaseHelper.SUBTYPE_RAA_WAQF_ALL, "حالات الوقف على الراء (الكل)"});
+            options.add(new String[]{"raa_wajhan_waqf", "ذات الوجهين وقفاً (مصر/القطر/يسر/ونذر)"});
+            options.add(new String[]{"raa_taf_3", "تفخيم الراء وقفاً (ح3 بعد مد/ساكن)"});
+            options.add(new String[]{"raa_tar_3", "ترقيق الراء وقفاً (ح3 بعد ساكن/ياء مد)"});
+            options.add(new String[]{"raa_tar_4", "ترقيق الراء وقفاً (ح4 بعد ياء لين)"});
+            options.add(new String[]{"raa_taf_2_waqf", "تفخيم الراء وقفاً (ح2 بعد فتح/ضم)"});
+            options.add(new String[]{"raa_tar_2_waqf", "ترقيق الراء وقفاً (ح2 بعد كسر)"});
         } else if (isRaaContext) {
-            tvSubTypeLabel.setText("حالة الراء التفصيلية (من المقرر):");
+            tvSubTypeLabel.setText("حالة الراء التفصيلية (وصلاً ووقفاً):");
             options.add(new String[]{MushafDatabaseHelper.SUBTYPE_ALL, "جميع حالات الراء"});
+            options.add(new String[]{MushafDatabaseHelper.SUBTYPE_RAA_WAQF_ALL, "حالات الوقف على الراء (الكل)"});
             if (!"raa_tarqeeq".equals(selectedRuleCode) && !"raa_wajhan".equals(selectedRuleCode)) {
                 options.add(new String[]{"raa_taf_1", "تفخيم ح1 (مفتوحة/مضمومة)"});
                 options.add(new String[]{"raa_taf_2", "تفخيم ح2 (ساكنة بعد فتح/ضم)"});
+                options.add(new String[]{"raa_taf_2_waqf", "تفخيم ح2 وقفاً فقط (بعد فتح/ضم)"});
                 options.add(new String[]{"raa_taf_3", "تفخيم ح3 (وقفاً بعد ساكن/مد)"});
                 options.add(new String[]{"raa_taf_4", "تفخيم ح4 (استعلاء مفتوح)"});
                 options.add(new String[]{"raa_taf_5", "تفخيم ح5 (همزة وصل)"});
@@ -401,13 +415,14 @@ public class AdvancedExtractorActivity extends AppCompatActivity {
             if (!"raa_tafkheem".equals(selectedRuleCode) && !"raa_wajhan".equals(selectedRuleCode)) {
                 options.add(new String[]{"raa_tar_1", "ترقيق ح1 (مكسورة)"});
                 options.add(new String[]{"raa_tar_2", "ترقيق ح2 (ساكنة بعد كسر)"});
+                options.add(new String[]{"raa_tar_2_waqf", "ترقيق ح2 وقفاً فقط (بعد كسر)"});
                 options.add(new String[]{"raa_tar_3", "ترقيق ح3 (وقفاً بعد ساكن/ياء مد)"});
                 options.add(new String[]{"raa_tar_4", "ترقيق ح4 (بعد ياء لين)"});
                 options.add(new String[]{"raa_tar_imalah", "إمالة حفص (مَجْر۪ىٰهَا)"});
             }
             if (!"raa_tafkheem".equals(selectedRuleCode) && !"raa_tarqeeq".equals(selectedRuleCode)) {
                 options.add(new String[]{"raa_wajhan_wasl", "ذات الوجهين وصلاً (فِرْقٍ)"});
-                options.add(new String[]{"raa_wajhan_waqf", "ذات الوجهين وقفاً (مصر/القطر)"});
+                options.add(new String[]{"raa_wajhan_waqf", "ذات الوجهين وقفاً (مصر/القطر/يسر/ونذر)"});
             }
         } else if (isJalalahContext) {
             tvSubTypeLabel.setText("حالة لام لفظ الجلالة:");

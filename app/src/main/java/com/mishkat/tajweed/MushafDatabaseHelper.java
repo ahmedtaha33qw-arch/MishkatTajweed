@@ -17,7 +17,7 @@ import java.util.Set;
 public class MushafDatabaseHelper {
 
     private static final String DB_NAME = "quran_tajweed.db";
-    private static final int DB_SCHEMA_VERSION = 9;
+    private static final int DB_SCHEMA_VERSION = 10;
 
     public static final String FILTER_TAFKHEEM_GROUP = "TAFKHEEM_GROUP";
     public static final String FILTER_MADD_GROUP = "MADD_GROUP";
@@ -46,6 +46,7 @@ public class MushafDatabaseHelper {
     public static final String SUBTYPE_NOON_WORD = "noon_word";
     public static final String SUBTYPE_NOON_TWO_WORDS = "noon_two_words";
     public static final String SUBTYPE_TANWEEN = "tanween";
+    public static final String SUBTYPE_RAA_WAQF_ALL = "RAA_WAQF_ALL";
 
     private static MushafDatabaseHelper instance;
     private final Context appContext;
@@ -485,6 +486,12 @@ public class MushafDatabaseHelper {
         }
         if (SUBTYPE_NOON_ALL.equals(subTypeFilter)) {
             sql.append("AND ").append(colName).append(" IN ('noon_word','noon_two_words') ");
+        } else if (SUBTYPE_RAA_WAQF_ALL.equals(subTypeFilter)) {
+            sql.append("AND ").append(colName).append(" IN ('raa_taf_2_waqf','raa_taf_3','raa_tar_2_waqf','raa_tar_3','raa_tar_4','raa_wajhan_waqf') ");
+        } else if ("raa_taf_2".equals(subTypeFilter)) {
+            sql.append("AND ").append(colName).append(" IN ('raa_taf_2','raa_taf_2_waqf') ");
+        } else if ("raa_tar_2".equals(subTypeFilter)) {
+            sql.append("AND ").append(colName).append(" IN ('raa_tar_2','raa_tar_2_waqf') ");
         } else {
             sql.append("AND ").append(colName).append(" = ? ");
             args.add(subTypeFilter);

@@ -97,7 +97,7 @@ public class SettingsActivity extends AppCompatActivity {
             MushafDatabaseHelper helper = MushafDatabaseHelper.getInstance(this);
             String source = helper.getMetaValue("source", "نص عثماني موثق برواية حفص عن عاصم");
             String matchCount = helper.getMetaValue("match_count", "—");
-            String aboutText = "تطبيق «مِشكاة التجويد» — الإصدار 1.0.0\n"
+            String aboutText = "تطبيق «مِشكاة التجويد» — الإصدار 1.0.1\n"
                     + "تصميم وبرمجة: طه الحبيشي  |  777887799\n\n"
                     + "• الرواية والطريق: رواية حفص عن عاصم من طريق الشاطبية.\n"
                     + "• المقرر الدراسي: مبني على كتاب «مقرر القرآن الكريم وأحكام التجويد — المستوى الثاني» شاملاً الفصلين الأول والثاني ومعاني كلمات سور الحفظ (الحديد، الصف، محمد).\n"
