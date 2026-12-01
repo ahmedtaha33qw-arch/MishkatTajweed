@@ -82,22 +82,26 @@ RULES_CATALOG = [
      "اجتماع النون الساكنة وحرف الإدغام في كلمة واحدة (الدنيا، بنيان، صنوان، قنوان) فتُظهر النون وجوباً.", 0, 23),
     ("izhar_shafawi", "إظهار شفوي", "الميم الساكنة", "#0E7490",
      "إخراج الميم الساكنة بوضوح من غير غنة زائدة عند باقي الحروف غير الميم والباء، ويكون أشد إظهاراً عند الواو والفاء.", 0, 24),
+    ("alif_tafkheem", "تفخيم الألف المدية", "التفخيم والترقيق", "#9A3412",
+     "تُفخّم الألف المدية تبعاً لما قبلها إذا وقعت بعد حرف استعلاء (خُصّ ضغطٍ قِظ) أو راء مفخّمة أو لام لفظ الجلالة المفخّمة.", 0, 25),
+    ("alif_tarqeeq", "ترقيق الألف المدية", "التفخيم والترقيق", "#0284C7",
+     "تُرقّق الألف المدية تبعاً لما قبلها إذا وقعت بعد حرف استفال أو راء مرقّقة أو لام لفظ الجلالة المرقّقة.", 0, 26),
     ("lafz_jalalah_tafkheem", "تفخيم لام لفظ الجلالة", "التفخيم والترقيق", "#1E3A8A",
-     "تُفخّم لام لفظ الجلالة (الله / اللهم) إذا سُبقت بفتح أو ضم أو ابتُدئ بها.", 0, 25),
+     "تُفخّم لام لفظ الجلالة (الله / اللهم) إذا سُبقت بفتح أو ضم أو ابتُدئ بها.", 0, 27),
     ("lafz_jalalah_tarqeeq", "ترقيق لام لفظ الجلالة", "التفخيم والترقيق", "#0369A1",
-     "تُرقّق لام لفظ الجلالة (الله / اللهم) إذا سُبقت بكسر أصلي أو عارض (كالتنوين المتبوع بلفظ الجلالة).", 0, 26),
+     "تُرقّق لام لفظ الجلالة (الله / اللهم) إذا سُبقت بكسر أصلي أو عارض (كالتنوين المتبوع بلفظ الجلالة).", 0, 28),
     ("raa_tafkheem", "تفخيم الراء", "التفخيم والترقيق", "#7C2D12",
-     "تُفخّم الراء إذا كانت مفتوحة أو مضمومة، أو ساكنة بعد فتح أو ضم أو همزة وصل، أو بعد كسر تلاه حرف استعلاء مفتوح في كلمتها.", 0, 27),
+     "تُفخّم الراء إذا كانت مفتوحة أو مضمومة، أو ساكنة بعد فتح أو ضم أو همزة وصل، أو بعد كسر تلاه حرف استعلاء مفتوح في كلمتها.", 0, 29),
     ("raa_tarqeeq", "ترقيق الراء", "التفخيم والترقيق", "#0891B2",
-     "تُرقّق الراء إذا كانت مكسورة، أو ساكنة بعد كسر أصلي، أو ساكنة للوقف بعد ياء مدية أو ياء لين أو ساكن قبله كسر.", 0, 28),
+     "تُرقّق الراء إذا كانت مكسورة، أو ساكنة بعد كسر أصلي، أو ساكنة للوقف بعد ياء مدية أو ياء لين أو ساكن قبله كسر.", 0, 30),
     ("raa_wajhan", "الراء (ذات الوجهين)", "التفخيم والترقيق", "#7E22CE",
-     "موضع يجوز فيه تفخيم الراء وترقيقها عند حفص: (فِرْقٍ) وصلاً ووقفاً، و(مِصْرَ، الْقِطْرِ، يَسْرِ، وَنُذُرِ، فَأَسْرِ) وقفاً.", 0, 29),
+     "موضع يجوز فيه تفخيم الراء وترقيقها عند حفص: (فِرْقٍ) وصلاً ووقفاً، و(مِصْرَ، الْقِطْرِ، يَسْرِ، وَنُذُرِ، فَأَسْرِ) وقفاً.", 0, 31),
     ("lam_shamsiyah", "لام شمسية (مدغمة)", "اللامات والوصل", "#94A3B8",
-     "لام شمسية تُكتب ولا تُنطق وتُدغم في الحرف الشمسي المشدد بعدها.", 1, 30),
+     "لام شمسية تُكتب ولا تُنطق وتُدغم في الحرف الشمسي المشدد بعدها.", 1, 32),
     ("hamzat_wasl", "همزة وصل", "اللامات والوصل", "#9CA3AF",
-     "همزة وصل تسقط في درج الكلام (وصلاً) وتُثبت عند الابتداء بها.", 1, 31),
+     "همزة وصل تسقط في درج الكلام (وصلاً) وتُثبت عند الابتداء بها.", 1, 33),
     ("silent", "حرف يُكتب ولا يُنطق", "الرسم العثماني", "#9CA3AF",
-     "حرف زائد في الرسم العثماني (مثل الصفر المستدير) يُكتب ولا يُنطق وصلاً ولا وقفاً.", 1, 32),
+     "حرف زائد في الرسم العثماني (مثل الصفر المستدير) يُكتب ولا يُنطق وصلاً ولا وقفاً.", 1, 34),
 ]
 
 ALQURAN_CODE_MAP = {
@@ -161,6 +165,8 @@ SHADDA = "\u0651"
 SUPERSCRIPT_ALIF = "\u0670"
 SILENT_ZERO = "\u06DF"
 IMALAH_DIAMOND = "\u06EA"
+HAMZA_ABOVE = "\u0654"
+HAMZA_BELOW = "\u0655"
 MADDAH_ABOVE = "\u0653"
 SMALL_WAW = "\u06E5"
 SMALL_YAA = "\u06E6"
@@ -204,7 +210,7 @@ FONT_URLS = [
 
 
 def http_get_bytes(url, retries=3, timeout=45):
-    headers = {"User-Agent": "MishkatTajweedBuilder/1.0.2 (Android App Build)"}
+    headers = {"User-Agent": "MishkatTajweedBuilder/1.0.4 (Android App Build)"}
     last_err = None
     for attempt in range(1, retries + 1):
         try:
@@ -1298,6 +1304,246 @@ def detect_raa_rules(uthmani_text, surah_id, ayah_number, letters=None):
                     "note": sukun_note
                 })
                 continue
+
+    return found
+
+
+def detect_alif_rules(uthmani_text, surah_id, ayah_number, letters=None, jalalah_matches=None):
+    """
+    Detects Alif Maddiyah (Tafkheem / Tarqeeq) strictly following the preceding letter:
+      - Tafkheem: after Isti'la (خ ص ض غ ط ق ظ), after open/mufakhkham Raa (except Imalah مَجْر۪ىٰهَا),
+        or after Mufakhkhamah Lam of Lafz al-Jalalah.
+      - Tarqeeq: after any Istifal letter, after Imalah-thinned Raa, or after Muraqqaqah Lam of Lafz al-Jalalah.
+    Handles explicit Alif (ا), Alif Maksura (ى/ٮ), Uthmanic Waw-chair (وٰ), Dagger Alif (ٰ),
+    Alifat as-Saba (ا۠ on Waqf), and Waqf Madd al-Iwad (tanween fath at ayah-end / valid stop mark).
+    Excludes Huruf Muqatta'at, Silent Zero (ا۟), mid-ayah Tanween Fath, Taa Marbutah (ةً),
+    and Alifs dropped in Wasl due to Iltaqa' as-Sakinayn (before ٱ / Sukun / Shadda).
+    """
+    if letters is None:
+        letters = get_base_letters(uthmani_text)
+    found = []
+    n_let = len(letters)
+    if n_let == 0:
+        return found
+
+    muqattaat_word_idx = letters[0]["word_idx"] if (surah_id, ayah_number) in MUQATTAAT_AYAHS else -1
+
+    # Map Lafz al-Jalalah Lam letter index -> tafkheem/tarqeeq code (for any dagger alif on Lam)
+    jalalah_by_idx = {}
+    if jalalah_matches:
+        for jm in jalalah_matches:
+            jalalah_by_idx[jm["start"]] = jm["rule_code"]
+
+    def trim_span_end(s_idx, e_idx):
+        while e_idx > s_idx + 1 and (
+            uthmani_text[e_idx - 1] in WAQF_STOP_MARKS
+            or uthmani_text[e_idx - 1] == "\u200c"
+        ):
+            e_idx -= 1
+        return e_idx
+
+    def is_dropped_before_sakin(letter_idx, has_maddah):
+        if has_maddah:
+            return False
+        it = letters[letter_idx]
+        if it["pos_in_word"] != it["word_len"] - 1:
+            return False
+        if letter_idx == n_let - 1:
+            return False
+        if _has_waqf_stop_after_letter(uthmani_text, letters, letter_idx):
+            return False
+        nxt = letters[letter_idx + 1]
+        if nxt["ch"] == "ٱ":
+            return True
+        if SHADDA in nxt["diac"] or get_primary_vowel(nxt["diac"]) == "sukun":
+            return True
+        return False
+
+    def emit_alif(span_start, span_end, word_text, prev_ch, prev_item_idx=None,
+                  is_iwad=False, waqf_place="", is_alifat_saba=False, is_imalah=False):
+        if span_end <= span_start:
+            return
+        targ = uthmani_text[span_start:span_end]
+
+        if is_imalah:
+            found.append({
+                "start": span_start, "end": span_end,
+                "rule_code": "alif_tarqeeq",
+                "sub_type": "alif_tar_istifal",
+                "sub_label": "بعد راء ممالة (إمالة حفص)",
+                "matched_text": word_text,
+                "target_letters": targ,
+                "note": "ترقيق الألف المدية (خاص بحفص): تُرقّق الألف الممالة تبعاً لترقيق الراء بسبب الإمالة الكبرى في ﴿مَجْر۪ىٰهَا﴾."
+            })
+            return
+
+        # Determine Tafkheem vs Tarqeeq from preceding consonant
+        is_jalalah_lam = (prev_item_idx is not None and prev_item_idx in jalalah_by_idx)
+        if is_jalalah_lam:
+            j_code = jalalah_by_idx[prev_item_idx]
+            if j_code == "lafz_jalalah_tafkheem":
+                found.append({
+                    "start": span_start, "end": span_end,
+                    "rule_code": "alif_tafkheem",
+                    "sub_type": "alif_taf_jalalah",
+                    "sub_label": "بعد لام لفظ الجلالة المفخمة",
+                    "matched_text": word_text,
+                    "target_letters": targ,
+                    "note": "تفخيم الألف المدية: تتبع ما قبلها ففُخّمت لوقوعها بعد لام لفظ الجلالة المفخّمة."
+                })
+            else:
+                found.append({
+                    "start": span_start, "end": span_end,
+                    "rule_code": "alif_tarqeeq",
+                    "sub_type": "alif_tar_jalalah",
+                    "sub_label": "بعد لام لفظ الجلالة المرققة",
+                    "matched_text": word_text,
+                    "target_letters": targ,
+                    "note": "ترقيق الألف المدية: تتبع ما قبلها فرُقّقت لوقوعها بعد لام لفظ الجلالة المرقّقة."
+                })
+            return
+
+        is_istila = (prev_ch in ISTILA_LETTERS)
+        is_raa = (prev_ch == "ر")
+        is_tafkheem = is_istila or is_raa
+
+        if is_iwad:
+            if is_tafkheem:
+                reason = f"حرف استعلاء ({prev_ch})" if is_istila else "راء مفتوحة مفخّمة (ر)"
+                found.append({
+                    "start": span_start, "end": span_end,
+                    "rule_code": "alif_tafkheem",
+                    "sub_type": "alif_taf_iwad",
+                    "sub_label": "وقفاً (مد عوض بعد مفخم)",
+                    "matched_text": word_text,
+                    "target_letters": targ,
+                    "note": f"تفخيم الألف وقفاً{waqf_place} (مد عوض): تُثبت ألفاً مدية عند الوقف وتُفخّم لوقوعها بعد {reason}."
+                })
+            else:
+                found.append({
+                    "start": span_start, "end": span_end,
+                    "rule_code": "alif_tarqeeq",
+                    "sub_type": "alif_tar_iwad",
+                    "sub_label": "وقفاً (مد عوض بعد مرقق)",
+                    "matched_text": word_text,
+                    "target_letters": targ,
+                    "note": f"ترقيق الألف وقفاً{waqf_place} (مد عوض): تُثبت ألفاً مدية عند الوقف وتُرقّق لوقوعها بعد حرف استفال ({prev_ch})."
+                })
+            return
+
+        saba_note = " (من الألفات السبع: تُثبت ألفاً مدية وقفاً فقط وتسقط وصلاً)." if is_alifat_saba else "."
+        if is_istila:
+            found.append({
+                "start": span_start, "end": span_end,
+                "rule_code": "alif_tafkheem",
+                "sub_type": "alif_taf_istila",
+                "sub_label": "بعد حرف استعلاء",
+                "matched_text": word_text,
+                "target_letters": targ,
+                "note": f"تفخيم الألف المدية: تتبع ما قبلها ففُخّمت لوقوعها بعد حرف استعلاء ({prev_ch}){saba_note}"
+            })
+        elif is_raa:
+            found.append({
+                "start": span_start, "end": span_end,
+                "rule_code": "alif_tafkheem",
+                "sub_type": "alif_taf_raa",
+                "sub_label": "بعد راء مفخمة",
+                "matched_text": word_text,
+                "target_letters": targ,
+                "note": f"تفخيم الألف المدية: تتبع ما قبلها ففُخّمت لوقوعها بعد راء مفتوحة مفخّمة (ر){saba_note}"
+            })
+        else:
+            found.append({
+                "start": span_start, "end": span_end,
+                "rule_code": "alif_tarqeeq",
+                "sub_type": "alif_tar_istifal",
+                "sub_label": "بعد حرف استفال",
+                "matched_text": word_text,
+                "target_letters": targ,
+                "note": f"ترقيق الألف المدية: تتبع ما قبلها فرُقّقت لوقوعها بعد حرف استفال ({prev_ch}){saba_note}"
+            })
+
+    for i, item in enumerate(letters):
+        if item["word_idx"] == muqattaat_word_idx:
+            continue
+        ch = item["ch"]
+        diac = item["diac"]
+        w_text = item["word_text"]
+        s_idx = item["idx"]
+        e_idx = trim_span_end(s_idx, item["end"])
+        prev_let = letters[i - 1] if (i > 0 and letters[i - 1]["word_idx"] == item["word_idx"]) else None
+
+        # A. Written Alif (ا)
+        if ch == "ا":
+            if SILENT_ZERO in diac or SHADDA in diac:
+                continue
+            is_saba = (UPRIGHT_ZERO in diac)
+            # Reject voweled/sakin alif (unless only MADDAH_ABOVE or UPRIGHT_ZERO)
+            if get_primary_vowel(diac) != "none":
+                continue
+            if prev_let is None:
+                continue
+            p_diac = prev_let["diac"]
+            p_v = get_primary_vowel(p_diac)
+            # Check combining Hamza Above (e.g., بِـَٔاخَرِينَ -> true preceding consonant is ء)
+            true_prev_ch = "ء" if (HAMZA_ABOVE in p_diac) else prev_let["ch"]
+            is_prev_tanween_fath = ("\u064B" in p_diac) or (FATHA in p_diac and any(im in p_diac for im in IQLAB_MEEM_CHARS))
+
+            if is_prev_tanween_fath:
+                # Only count Madd al-Iwad Alif at Ayah-end or valid Uthmanic Waqf stop mark (and never on ةً)
+                if true_prev_ch == "ة":
+                    continue
+                is_ayah_end = (i == n_let - 1)
+                has_waqf = (not is_ayah_end) and _has_waqf_stop_after_letter(uthmani_text, letters, i)
+                if is_ayah_end or has_waqf:
+                    waqf_place = "" if is_ayah_end else " عند علامة الوقف"
+                    emit_alif(s_idx, e_idx, w_text, true_prev_ch, is_iwad=True, waqf_place=waqf_place)
+                continue
+
+            if p_v == "fatha":
+                if (not is_saba) and is_dropped_before_sakin(i, MADDAH_ABOVE in diac):
+                    continue
+                emit_alif(s_idx, e_idx, w_text, true_prev_ch, is_alifat_saba=is_saba)
+            continue
+
+        # B. Alif Maksura (ى / ٮ) carrying no vowel of its own (optional ٰ or ٓ) after Fatha / Imalah
+        if ch in ("ى", "ٮ"):
+            if SILENT_ZERO in diac or SHADDA in diac:
+                continue
+            has_own_vowel = any(v in diac for v in (FATHA, DAMMA, KASRA, "\u064B", "\u064C", "\u064D")) or any(sc in diac for sc in SUKUN_CHARS)
+            if not has_own_vowel and prev_let is not None:
+                p_diac = prev_let["diac"]
+                p_v = get_primary_vowel(p_diac)
+                if IMALAH_DIAMOND in p_diac or (surah_id == 11 and ayah_number == 41 and "مجريها" in item["word_plain"]):
+                    emit_alif(s_idx, e_idx, w_text, prev_let["ch"], is_imalah=True)
+                    continue
+                if p_v == "fatha":
+                    is_saba = (UPRIGHT_ZERO in diac)
+                    if (not is_saba) and is_dropped_before_sakin(i, MADDAH_ABOVE in diac):
+                        continue
+                    true_prev_ch = "ء" if (HAMZA_ABOVE in p_diac) else prev_let["ch"]
+                    emit_alif(s_idx, e_idx, w_text, true_prev_ch, is_alifat_saba=is_saba)
+                    continue
+
+        # C. Uthmanic Waw-chair for Alif (e.g., ٱلصَّلَوٰةَ، ٱلزَّكَوٰةَ، ٱلْحَيَوٰةَ)
+        if ch == "و" and (SUPERSCRIPT_ALIF in diac) and (SHADDA not in diac):
+            has_own_vowel = any(v in diac for v in (FATHA, DAMMA, KASRA, "\u064B", "\u064C", "\u064D")) or any(sc in diac for sc in SUKUN_CHARS)
+            if not has_own_vowel and prev_let is not None and get_primary_vowel(prev_let["diac"]) == "fatha":
+                true_prev_ch = "ء" if (HAMZA_ABOVE in prev_let["diac"]) else prev_let["ch"]
+                emit_alif(s_idx, e_idx, w_text, true_prev_ch)
+                continue
+
+        # D. Dagger Alif (SUPERSCRIPT_ALIF ٰ) attached directly to a consonant (e.g., ٱلسَّمَـٰوَٰتِ، وَأَبْصَـٰرَهُمْ، ذَٰلِكَ، صِرَٰطَ)
+        if SUPERSCRIPT_ALIF in diac and ch not in ("ا", "ى", "ٮ"):
+            dag_pos = uthmani_text.find(SUPERSCRIPT_ALIF, s_idx, e_idx)
+            if dag_pos != -1:
+                a_start = dag_pos - 1 if (dag_pos > s_idx and uthmani_text[dag_pos - 1] == "\u0640") else dag_pos
+                a_end = dag_pos + 1
+                if a_end < e_idx and uthmani_text[a_end] == MADDAH_ABOVE:
+                    a_end += 1
+                if not is_dropped_before_sakin(i, MADDAH_ABOVE in diac):
+                    true_ch = "ء" if (HAMZA_ABOVE in diac and uthmani_text.find(HAMZA_ABOVE, s_idx, dag_pos) != -1) else ch
+                    emit_alif(a_start, a_end, w_text, true_ch, prev_item_idx=s_idx)
 
     return found
 
@@ -2462,11 +2708,21 @@ def write_sqlite_database(surahs, ayahs, source_label, out_path=OUT_DB):
             )
 
         # 3. Detect Lafz al-Jalalah (Tafkheem / Tarqeeq)
-        for lj in detect_lafz_jalalah_rules(uthmani, letters=letters):
+        jalalah_found = detect_lafz_jalalah_rules(uthmani, letters=letters)
+        for lj in jalalah_found:
             try_add_span(
                 lj["start"], lj["end"], lj["rule_code"],
                 lj.get("sub_type", ""), lj.get("sub_label", ""),
                 lj["matched_text"], lj["target_letters"], lj["note"]
+            )
+
+        # 3b. Detect Alif Maddiyah (Tafkheem / Tarqeeq)
+        for al in detect_alif_rules(uthmani, a["surah_id"], a["ayah_number"], letters=letters, jalalah_matches=jalalah_found):
+            try_add_span(
+                al["start"], al["end"], al["rule_code"],
+                al.get("sub_type", ""), al.get("sub_label", ""),
+                al["matched_text"], al["target_letters"], al["note"],
+                index_even_if_overlap=True, allow_nested_html=True
             )
 
         # 4. Detect Raa rules (5 Tafkheem + 4 Tarqeeq + Wajhan + Hafs Imalah)
@@ -2513,7 +2769,7 @@ def write_sqlite_database(surahs, ayahs, source_label, out_path=OUT_DB):
         ("surah_count", str(len(surahs))),
         ("ayah_count", str(len(ayahs))),
         ("match_count", str(len(match_rows))),
-        ("db_version", "11"),
+        ("db_version", "12"),
     ]
     cur.executemany("INSERT INTO meta (key, value) VALUES (?, ?)", meta_rows)
 
@@ -2521,7 +2777,7 @@ def write_sqlite_database(surahs, ayahs, source_label, out_path=OUT_DB):
     cur.execute("VACUUM;")
     conn.close()
     size_mb = os.path.getsize(out_path) / (1024 * 1024)
-    print(f"[OK] Built SQLite database v11: {out_path} ({size_mb:.2f} MB) | Surahs={len(surahs)} Ayahs={len(ayahs)} Matches={len(match_rows)}", flush=True)
+    print(f"[OK] Built SQLite database v12: {out_path} ({size_mb:.2f} MB) | Surahs={len(surahs)} Ayahs={len(ayahs)} Matches={len(match_rows)}", flush=True)
 
 
 def run_self_test():
@@ -2735,7 +2991,7 @@ def run_self_test():
     ov_u, ov_sp = parse_alquran_tajweed("مِ[u[ن رَّ]بِّهِمْ وَبِمَ[o[آ] أُنزِلَ")
     ql_u, ql_sp = parse_alquran_tajweed("لَمْ يَلِ[q[دْ] وَلَمْ يُولَ[q[دْ]")
     ak_u, ak_sp = parse_alquran_tajweed("تَبَّتْ يَدَآ أَبِى لَهَبٍ وَتَبَّ")
-    tmp_db = "/tmp/test_quran_tajweed_v11.db"
+    tmp_db = "/tmp/test_quran_tajweed_v12.db"
     sample_surahs = [{"id": 1, "name_ar": "سورة الفاتحة", "name_clean": "الفاتحة", "revelation_type": "مكية", "ayah_count": 6, "start_page": 1}]
     sample_ayahs = [
         {"id": 1, "surah_id": 1, "ayah_number": 1, "page": 1, "juz": 1, "hizb_quarter": 1, "text_uthmani": u1, "spans": sp1},
@@ -2748,8 +3004,8 @@ def run_self_test():
     write_sqlite_database(sample_surahs, sample_ayahs, "SelfTest", out_path=tmp_db)
     conn = sqlite3.connect(tmp_db)
     cur = conn.cursor()
-    assert cur.execute("SELECT value FROM meta WHERE key='db_version'").fetchone()[0] == "11"
-    assert cur.execute("SELECT COUNT(*) FROM rules").fetchone()[0] == 32
+    assert cur.execute("SELECT value FROM meta WHERE key='db_version'").fetchone()[0] == "12"
+    assert cur.execute("SELECT COUNT(*) FROM rules").fetchone()[0] == 34
     assert cur.execute("SELECT hizb_quarter FROM ayahs WHERE id=3").fetchone()[0] == 5
     ov_codes = {r[0] for r in cur.execute("SELECT rule_code FROM tajweed_matches WHERE ayah_id=3").fetchall()}
     assert {"idgham_no_ghunnah", "raa_tafkheem", "madd_munfasil"}.issubset(ov_codes), f"Missing codes: {ov_codes}"
@@ -2766,7 +3022,28 @@ def run_self_test():
     assert {"noon_word", "noon_two_words", "tanween", "madd_munfasil_haqiqi", "qalqalah_sughra_end_wasl", "qalqalah_kubra_akbar"}.issubset(st_rows), f"Missing subtypes: {st_rows}"
     conn.close()
     os.remove(tmp_db)
-    print("[SELF-TEST PASSED] SQLite v11 (32 rules) + Raa Waqf/Wasl Precision + Lafz al-Jalalah + Qalqalah + 10-Rule Madd Engine verified!")
+    # 10. Alif Maddiyah (Tafkheem / Tarqeeq) comprehensive tests
+    alif_cases = [
+        ("خَـٰلِدِينَ", 2, 25, [("alif_tafkheem", "alif_taf_istila")]),
+        ("وَٱلْقَآئِمِينَ", 2, 125, [("alif_tafkheem", "alif_taf_istila")]),
+        ("وَأَبْصَـٰرَهُمْ", 6, 110, [("alif_tafkheem", "alif_taf_istila")]),
+        ("وَصِرَٰطَ", 1, 7, [("alif_tafkheem", "alif_taf_raa")]),
+        ("وَٱلْقُرَىٰ", 6, 92, [("alif_tafkheem", "alif_taf_raa")]),
+        ("وَطَغَىٰ", 79, 37, [("alif_tafkheem", "alif_taf_istila")]),
+        ("قَدِيرًا", 4, 133, [("alif_tafkheem", "alif_taf_iwad")]),
+        ("حَفِيظًا‌ۖ وَمَآ", 6, 107, [("alif_tafkheem", "alif_taf_iwad"), ("alif_tarqeeq", "alif_tar_istifal")]),
+        ("عَـٰلِمًا", 2, 2, [("alif_tarqeeq", "alif_tar_istifal"), ("alif_tarqeeq", "alif_tar_iwad")]),
+        ("وَٱلصَّلَوٰةَ", 2, 43, [("alif_tarqeeq", "alif_tar_istifal")]),
+        ("مَجْر۪ىٰهَا", 11, 41, [("alif_tarqeeq", "alif_tar_istifal"), ("alif_tarqeeq", "alif_tar_istifal")]),
+        ("سَمِيعَۢا بَصِيرًا", 4, 134, [("alif_tafkheem", "alif_taf_iwad")]),
+        ("وَصَّيْنَا ٱلَّذِينَ", 4, 131, []),
+    ]
+    for txt, sid, anum, exp_list in alif_cases:
+        res_al = detect_alif_rules(txt, sid, anum)
+        got_list = [(x["rule_code"], x["sub_type"]) for x in res_al]
+        assert got_list == exp_list, f"Alif failed for {txt}: got={got_list}, exp={exp_list}"
+
+    print("[SELF-TEST PASSED] SQLite v12 (34 rules) + Alif Tafkheem/Tarqeeq + Raa Waqf/Wasl + Lafz al-Jalalah + Qalqalah + 10-Rule Madd Engine verified!")
 
 
 def main():
