@@ -52,6 +52,50 @@ public class MushafDatabaseHelper {
     private final Context appContext;
     private SQLiteDatabase db;
 
+    public static String formatSubLabelForDisplay(String ruleName, String subLabel) {
+        if (subLabel == null) return "";
+        String sub = subLabel.trim();
+        if (sub.isEmpty()) return "";
+        String rule = ruleName != null ? ruleName.trim() : "";
+
+        // Hide subLabel when it merely repeats the rule name (e.g. مد عارض للسكون / مد لين / مد بدل / مد عوض / صلة كبرى / صلة صغرى)
+        if (rule.contains(sub)) return "";
+        if (sub.startsWith("عارض للسكون") && rule.contains("عارض للسكون")) return "";
+        if (sub.startsWith("مد لين") && rule.contains("اللين")) return "";
+        if (sub.startsWith("مد بدل") && rule.contains("البدل")) return "";
+        if (sub.startsWith("مد عوض") && rule.contains("العوض")) return "";
+        if (sub.startsWith("صلة كبرى") && rule.contains("الصلة الكبرى")) return "";
+        if ("صلة صغرى (حركتان)".equals(sub) && rule.contains("الصلة الصغرى")) return "";
+
+        // Strip redundant leading prefixes already stated in ruleName
+        if (rule.startsWith("تفخيم الراء") && sub.startsWith("تفخيم — ")) {
+            sub = sub.substring("تفخيم — ".length()).trim();
+        } else if (rule.startsWith("ترقيق الراء") && sub.startsWith("ترقيق — ")) {
+            sub = sub.substring("ترقيق — ".length()).trim();
+        } else if (rule.contains("ذات الوجهين") && sub.startsWith("ذات الوجهين ")) {
+            sub = sub.substring("ذات الوجهين ".length()).trim();
+        } else if (rule.contains("الصلة الصغرى") && sub.startsWith("صلة صغرى ")) {
+            sub = sub.substring("صلة صغرى ".length()).trim();
+        }
+
+        // Strip repeated count suffix if already shown in ruleName (e.g. (حركتان) / (6 حركات))
+        if (rule.contains("(حركتان)") && sub.endsWith("(حركتان)")) {
+            sub = sub.substring(0, sub.length() - "(حركتان)".length()).trim();
+        } else if (rule.contains("(6 حركات)") && sub.endsWith("(6 حركات)")) {
+            sub = sub.substring(0, sub.length() - "(6 حركات)".length()).trim();
+        } else if (rule.contains("(4–5 حركات)") && sub.endsWith("(4–5 حركات)")) {
+            sub = sub.substring(0, sub.length() - "(4–5 حركات)".length()).trim();
+        }
+        return sub;
+    }
+
+    public static String formatRuleBadge(String ruleName, String subLabel) {
+        String rule = ruleName != null ? ruleName.trim() : "";
+        String cleanSub = formatSubLabelForDisplay(rule, subLabel);
+        if (cleanSub.isEmpty()) return rule;
+        return rule + " • " + cleanSub;
+    }
+
     public static boolean isTafkheemRuleCode(String code) {
         return "lafz_jalalah_tafkheem".equals(code)
                 || "lafz_jalalah_tarqeeq".equals(code)

@@ -80,8 +80,9 @@ public class TableExportHelper {
               .append(m.surahName).append(" (آية ").append(m.ayahNumber).append(") — ")
               .append("﴿").append(m.matchedText).append("﴾\n")
               .append("   • الحكم: ").append(m.ruleName);
-            if (m.subLabel != null && !m.subLabel.isEmpty()) {
-                sb.append(" [").append(m.subLabel).append("]");
+            String cleanSub = MushafDatabaseHelper.formatSubLabelForDisplay(m.ruleName, m.subLabel);
+            if (!cleanSub.isEmpty()) {
+                sb.append(" [").append(cleanSub).append("]");
             }
             sb.append("\n   • البيان: ").append(m.explanation).append("\n");
             if (includeAyahText && m.ayahText != null && !m.ayahText.isEmpty()) {
@@ -168,8 +169,9 @@ public class TableExportHelper {
                  .append("<td class='word' style='color:").append(c).append(";'>").append(escapeXml(m.matchedText)).append("</td>")
                  .append("<td><span class='rule-badge' style='background:").append(c).append(";'>")
                  .append(escapeXml(m.ruleName)).append("</span>");
-                if (m.subLabel != null && !m.subLabel.isEmpty()) {
-                    h.append("<br><span class='sub-tag'>").append(escapeXml(m.subLabel)).append("</span>");
+                String cleanSub = MushafDatabaseHelper.formatSubLabelForDisplay(m.ruleName, m.subLabel);
+                if (!cleanSub.isEmpty()) {
+                    h.append("<br><span class='sub-tag'>").append(escapeXml(cleanSub)).append("</span>");
                 }
                 h.append("</td>")
                  .append("<td class='reason'>").append(escapeXml(m.explanation)).append("</td>");

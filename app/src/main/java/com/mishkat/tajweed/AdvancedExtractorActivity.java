@@ -802,9 +802,7 @@ public class AdvancedExtractorActivity extends AppCompatActivity {
         badge.setCornerRadius(20f);
         badge.setColor(color);
         tvRule.setBackground(badge);
-        String titleBadge = (m.subLabel != null && !m.subLabel.isEmpty())
-                ? (m.ruleName + " • " + m.subLabel)
-                : m.ruleName;
+        String titleBadge = MushafDatabaseHelper.formatRuleBadge(m.ruleName, m.subLabel);
         tvRule.setText(titleBadge);
 
         tvSegment.setText(m.matchedText);

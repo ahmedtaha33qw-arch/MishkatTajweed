@@ -352,11 +352,10 @@ public class ExtractorFragment extends Fragment {
                     .append("<div class='tags'>");
 
                 for (MushafDatabaseHelper.TajweedMatch m : matches) {
-                    String extra = (m.subLabel != null && !m.subLabel.isEmpty()) ? (" (" + m.subLabel + ")") : "";
+                    String cleanBadge = MushafDatabaseHelper.formatRuleBadge(m.ruleName, m.subLabel);
                     html.append("<span class='tag' style='background:").append(m.colorHex)
                         .append(";' onclick='MushafBridge.onRuleClick(").append(m.id).append(")'>")
-                        .append(escapeHtml(m.matchedText)).append(" — ").append(escapeHtml(m.ruleName))
-                        .append(escapeHtml(extra))
+                        .append(escapeHtml(m.matchedText)).append(" — ").append(escapeHtml(cleanBadge))
                         .append("</span>");
                 }
                 html.append("</div></div>");
@@ -385,9 +384,7 @@ public class ExtractorFragment extends Fragment {
         badge.setCornerRadius(20f);
         badge.setColor(color);
         tvRule.setBackground(badge);
-        String bLabel = (item.subLabel != null && !item.subLabel.isEmpty())
-                ? (item.ruleName + " • " + item.subLabel)
-                : item.ruleName;
+        String bLabel = MushafDatabaseHelper.formatRuleBadge(item.ruleName, item.subLabel);
         tvRule.setText(bLabel);
 
         tvSegment.setText(item.matchedText);

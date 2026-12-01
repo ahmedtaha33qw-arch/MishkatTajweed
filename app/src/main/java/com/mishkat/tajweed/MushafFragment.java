@@ -1149,9 +1149,7 @@ public class MushafFragment extends Fragment {
         badge.setCornerRadius(20f);
         badge.setColor(color);
         tvRule.setBackground(badge);
-        String badgeTitle = (item.subLabel != null && !item.subLabel.isEmpty())
-                ? (item.ruleName + " • " + item.subLabel)
-                : item.ruleName;
+        String badgeTitle = MushafDatabaseHelper.formatRuleBadge(item.ruleName, item.subLabel);
         tvRule.setText(badgeTitle);
 
         tvSegment.setText(item.matchedText);
@@ -1358,9 +1356,7 @@ public class MushafFragment extends Fragment {
             badge.setCornerRadius(16f);
             badge.setColor(color);
             holder.tvBadge.setBackground(badge);
-            String bText = (m.subLabel != null && !m.subLabel.isEmpty())
-                    ? (m.ruleName + " • " + m.subLabel)
-                    : m.ruleName;
+            String bText = MushafDatabaseHelper.formatRuleBadge(m.ruleName, m.subLabel);
             holder.tvBadge.setText(bText);
 
             holder.tvLocation.setText(m.surahName + " • آية " + m.ayahNumber);
