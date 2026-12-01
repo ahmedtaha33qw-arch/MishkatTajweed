@@ -1,3 +1,6 @@
+# Preserve annotations required by WebView @JavascriptInterface
+-keepattributes *Annotation*
+
 # Keep WebView JavaScript Interfaces
 -keepclassmembers class com.mishkat.tajweed.MushafFragment$MushafJsBridge {
     @android.webkit.JavascriptInterface <methods>;
